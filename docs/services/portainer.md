@@ -32,3 +32,6 @@ Provides a web interface for monitoring and managing the local Docker environmen
 Portainer is deployed using Docker Compose.
 
 The Docker socket is mounted read-only. Infrastructure changes should be made through Docker Compose and committed to Git rather than managed directly through the Portainer UI.
+- Managed using Docker Compose.
+- Configuration is version controlled in Git.
+- Runtime data is stored under `/srv/data/portainer`.
