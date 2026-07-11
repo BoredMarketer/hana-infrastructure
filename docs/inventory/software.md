@@ -1,0 +1,8 @@
+# Software Inventory
+
+| Software | Version |
+|----------|---------|
+| Ubuntu Server | 26.04 LTS |
+| Docker Engine | Installed |
+| Docker Compose | Installed |
+| Portainer CE | 2.27.9 |

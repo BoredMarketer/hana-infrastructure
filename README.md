@@ -17,3 +17,9 @@ Ubuntu Server 26.04 LTS running a Docker-first homelab.
 ## Documentation
 
 See the `docs/` directory for architecture, infrastructure, networking, operations, and service documentation.
+
+## Services
+
+| Service | Status |
+|---------|--------|
+| Portainer | Deployed |

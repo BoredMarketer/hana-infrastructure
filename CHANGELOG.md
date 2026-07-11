@@ -19,3 +19,4 @@ The format is loosely based on Keep a Changelog.
 - Configured Docker Engine global log rotation.
 - Created the `/srv/docs` documentation hierarchy.
 - Initialized the homelab Git repository.
+- Deployed Portainer CE 2.27.9.
