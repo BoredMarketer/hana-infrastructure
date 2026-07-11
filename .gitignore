@@ -1,0 +1,30 @@
+# Secrets
+.env
+.env.*
+
+# Runtime data
+data/
+downloads/
+backups/
+
+# Logs
+*.log
+logs/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup repositories
+*.restic
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
