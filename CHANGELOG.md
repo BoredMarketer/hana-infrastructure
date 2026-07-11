@@ -20,3 +20,4 @@ The format is loosely based on Keep a Changelog.
 - Created the `/srv/docs` documentation hierarchy.
 - Initialized the homelab Git repository.
 - Deployed Portainer CE 2.27.9.
+- Deployed Homepage
