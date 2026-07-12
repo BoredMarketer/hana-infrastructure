@@ -8,3 +8,4 @@
 | Portainer CE | 2.27.9 |
 | Homepage | v1.4.6 |
 | Beszel | 0.12.8 |
+| Uptime Kuma | 1.23.16 |

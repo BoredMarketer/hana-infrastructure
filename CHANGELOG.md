@@ -1,34 +1,17 @@
-# Portainer
+# Changelog
 
-## Purpose
+All notable infrastructure changes to this homelab are documented in this file.
 
-Provides Docker management through a web interface.
+The format is based on Keep a Changelog.
 
-## Compose Project
+## [Unreleased]
 
-`/srv/compose/portainer`
+### Added
 
-## Persistent Data
-
-`/srv/data/portainer`
-
-## Docker Network
-
-`homelab`
-
-## Image
-
-`portainer/portainer-ce:2.27.9`
-
-## Host Ports
-
-| Port | Protocol | Purpose |
-|------|----------|---------|
-| 9000 | HTTP | Legacy interface |
-| 9443 | HTTPS | Management UI |
-
-## Notes
-
-- Managed with Docker Compose.
-- Docker socket mounted read-write.
-- Runtime configuration stored in `.env`.
+- Configured Docker Engine global log rotation.
+- Created the `/srv/docs` documentation structure.
+- Initialized the homelab Git repository.
+- Deployed Portainer CE.
+- Deployed Homepage.
+- Deployed Beszel Hub and Agent.
+- Deployed Uptime Kuma.

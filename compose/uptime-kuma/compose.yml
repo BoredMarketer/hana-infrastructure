@@ -1,0 +1,22 @@
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:${UPTIME_KUMA_VERSION}
+    container_name: uptime-kuma
+
+    restart: unless-stopped
+
+    ports:
+      - "3001:3001"
+
+    environment:
+      TZ: ${TZ}
+
+    volumes:
+      - /srv/data/uptime-kuma:/app/data
+
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
