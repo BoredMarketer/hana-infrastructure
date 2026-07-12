@@ -24,13 +24,10 @@ Provides the primary dashboard for the homelab.
 
 | Port | Protocol | Purpose |
 |------|----------|---------|
-| 3000 | HTTP | Homepage dashboard |
+| 3000 | HTTP | Dashboard |
 
-## Environment Variables
+## Notes
 
-| Variable | Value |
-|----------|-------|
-| TZ | Asia/Manila |
-| PUID | 1000 |
-| PGID | 1000 |
-| HOMEPAGE_ALLOWED_HOSTS | hana:3000 |
+- Docker socket mounted read-only.
+- Host validation configured for `hana:3000`.
+- Runtime configuration stored in `.env`.

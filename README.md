@@ -20,7 +20,9 @@ See the `docs/` directory for architecture, infrastructure, networking, operatio
 
 ## Services
 
-| Service | Status |
-|---------|--------|
-| Portainer | Deployed |
-| Homepage | Deployed |
+
+| Service | Status | Port |
+|---------|--------|-----:|
+| Portainer | ✅ Deployed | 9443 |
+| Homepage | ✅ Deployed | 3000 |
+| Beszel | ✅ Deployed | 8090 |

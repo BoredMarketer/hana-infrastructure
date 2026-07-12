@@ -1,23 +1,34 @@
+# Portainer
 
-## 2026-07-11
+## Purpose
 
-- Expanded the `ubuntu-lv` logical volume from 100 GiB to 250 GiB.
-- Resized the ext4 root filesystem online.
-- Confirmed approximately 227 GiB available on `/`.
-- Retained approximately 224 GiB of free capacity in `ubuntu-vg` for future use.
+Provides Docker management through a web interface.
 
-# Changelog
+## Compose Project
 
-All notable changes to this homelab are documented in this file.
+`/srv/compose/portainer`
 
-The format is loosely based on Keep a Changelog.
+## Persistent Data
 
-## [Unreleased]
+`/srv/data/portainer`
 
-### Added
+## Docker Network
 
-- Configured Docker Engine global log rotation.
-- Created the `/srv/docs` documentation hierarchy.
-- Initialized the homelab Git repository.
-- Deployed Portainer CE 2.27.9.
-- Deployed Homepage
+`homelab`
+
+## Image
+
+`portainer/portainer-ce:2.27.9`
+
+## Host Ports
+
+| Port | Protocol | Purpose |
+|------|----------|---------|
+| 9000 | HTTP | Legacy interface |
+| 9443 | HTTPS | Management UI |
+
+## Notes
+
+- Managed with Docker Compose.
+- Docker socket mounted read-write.
+- Runtime configuration stored in `.env`.
