@@ -27,3 +27,4 @@ See the `docs/` directory for architecture, infrastructure, networking, operatio
 | Homepage | ✅ Deployed | 3000 |
 | Beszel | ✅ Deployed | 8090 |
 | Uptime Kuma | ✅ Deployed | 3001 |
+| PostgreSQL | Deployed |
