@@ -16,3 +16,4 @@ The format is based on Keep a Changelog.
 - Deployed Beszel Hub and Agent.
 - Deployed Uptime Kuma.
 - Deployed shared PostgreSQL 17.6 using the TimescaleDB 2.22.1 image.
+- Added the initial homelab login status script.
