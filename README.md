@@ -32,6 +32,7 @@ The homelab follows a **Docker-first** architecture with Git-managed infrastruct
 | Uptime Kuma | ✅ | 3001 |
 | PostgreSQL (TimescaleDB) | ✅ | Internal Docker Network |
 | Diun | ✅ | Internal Docker Network |
+| Samba | ✅ | 445 |
 
 ---
 

@@ -7,6 +7,7 @@
 data/
 downloads/
 backups/
+shared/
 
 # Logs
 *.log
@@ -29,3 +30,10 @@ Thumbs.db
 .idea/
 *.swp
 
+# macOS Finder metadata
+.DS_Store
+._*
+
+# User data (not tracked by Git)
+shared/**
+!shared/.gitkeep

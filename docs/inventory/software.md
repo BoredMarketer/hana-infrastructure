@@ -12,3 +12,4 @@
 | PostgreSQL | 17.6 |
 | TimescaleDB | 2.22.1 |
 | Diun | 4.30.0 |
+| Samba | 4.23.6 |
