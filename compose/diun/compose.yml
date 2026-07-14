@@ -1,0 +1,32 @@
+services:
+  diun:
+    image: ${DIUN_IMAGE}
+    container_name: diun
+
+    restart: unless-stopped
+
+    command: serve
+
+    environment:
+      TZ: ${TZ}
+      LOG_LEVEL: info
+      LOG_JSON: "false"
+
+      DIUN_PROVIDERS_DOCKER: "true"
+
+      DIUN_PROVIDERS_DOCKER_WATCHBYDEFAULT: "false"
+
+      DIUN_DB_PATH: /data/diun.db
+
+      DIUN_WATCH_SCHEDULE: "0 6 * * *"
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /srv/data/diun:/data
+
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

@@ -21,6 +21,9 @@ services:
     networks:
       - homelab
 
+    labels:
+      diun.enable: "true"
+
 networks:
   homelab:
     external: true

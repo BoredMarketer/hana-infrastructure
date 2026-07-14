@@ -28,3 +28,6 @@ See the `docs/` directory for architecture, infrastructure, networking, operatio
 | Beszel | ✅ Deployed | 8090 |
 | Uptime Kuma | ✅ Deployed | 3001 |
 | PostgreSQL | Deployed |
+
+
+- Deployed Diun for Docker image update monitoring (log-only notifications).

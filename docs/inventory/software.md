@@ -11,3 +11,4 @@
 | Uptime Kuma | 1.23.16 |
 | PostgreSQL | 17.6 |
 | TimescaleDB | 2.22.1 |
+| Diun | 4.30.0 |

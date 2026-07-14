@@ -5,6 +5,9 @@ services:
 
     restart: unless-stopped
 
+    labels:
+      diun.enable: "true"
+
     ports:
       - "8090:8090"
 

@@ -17,6 +17,9 @@ services:
     networks:
       - homelab
 
+    labels:
+      diun.enable: "true"
+
     healthcheck:
       test:
         [
