@@ -18,3 +18,9 @@ The format is based on Keep a Changelog.
 - Deployed shared PostgreSQL 17.6 using the TimescaleDB 2.22.1 image.
 - Added the initial homelab login status script.
 - Deployed Samba for shared file access on LAN and Tailnet.
+- Completed OpenSSH SFTP service
+- Implemented secure chroot under /var/sftp
+- Bound /srv/shared into the chroot using a bind mount
+- Verified upload functionality
+- Preserved Samba compatibility
+- Implemented ACLs for the transfer account
