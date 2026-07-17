@@ -170,11 +170,15 @@ Completed:
 
 - Created home_public with a rolling 7,200-second retention period.
 - Verified the new bucket contained no measurements before publication.
+- Created a publisher authorization limited to reading home_energy and writing
+  home_public.
+- Created a public-reader authorization limited to reading home_public.
+- Stored both tokens in root-owned mode-0600 files outside Git.
+- Functionally confirmed both authorizations are denied access outside their
+  read scopes.
 
 Pending:
 
-- Confirm publisher access is limited to read home_energy and write home_public.
-- Confirm public-reader access is limited to read home_public.
 - Confirm only approved measurements, fields, and tags are present.
 - Confirm prohibited fields cannot be queried through the public authorization.
 - Confirm publishing resumes without reinitialization after interruption.
