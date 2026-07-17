@@ -131,8 +131,8 @@ Completed:
 - Enabled the 15-minute systemd timer.
 - Confirmed the timer executed automatically and rescheduled successfully.
 - Confirmed grid charging is disabled in the model.
+- Provisioned and visually approved the Home Battery Forecast dashboard.
 
 Pending:
 
 - Review prediction accuracy after seven complete days.
-- Build the dedicated battery forecast Grafana dashboard after calibration.
