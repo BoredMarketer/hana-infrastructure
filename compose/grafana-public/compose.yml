@@ -1,0 +1,42 @@
+services:
+  grafana-public:
+    image: grafana/grafana:${GRAFANA_PUBLIC_VERSION}
+    container_name: grafana-public
+
+    restart: unless-stopped
+
+    ports:
+      - "${GRAFANA_PUBLIC_BIND_ADDRESS}:${GRAFANA_PUBLIC_HOST_PORT}:3000"
+
+    environment:
+      TZ: ${TZ}
+
+    env_file:
+      - /srv/data/grafana-public/secrets/grafana.env
+
+    volumes:
+      - /srv/data/grafana-public/data:/var/lib/grafana
+      - /srv/compose/grafana-public/provisioning:/etc/grafana/provisioning:ro
+      - /srv/compose/grafana-public/dashboards:/var/lib/grafana/dashboards:ro
+
+    networks:
+      - homelab
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          wget --quiet --tries=1 --spider
+          http://127.0.0.1:3000/api/health
+          || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+    labels:
+      diun.enable: "true"
+
+networks:
+  homelab:
+    external: true
