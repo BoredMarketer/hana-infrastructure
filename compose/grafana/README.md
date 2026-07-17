@@ -95,6 +95,29 @@ Provisioning definitions:
 /srv/compose/grafana/provisioning
 ```
 
+### Managed Dashboard
+
+`Home Energy — Local Overview` is provisioned from
+`dashboards/home-energy-local-overview.json`.
+
+Its stable UID is `home-energy-local-overview`. The JSON file is authoritative
+and must be validated, visually verified, documented, and committed to Git.
+
+The dashboard shows PV generation, battery state and power, household load,
+current Open-Meteo temperature, heat index, wet-bulb temperature, and telemetry
+freshness. Grid import and export are intentionally omitted.
+
+The provider checks for file changes every 30 seconds. Dashboard files are
+mounted read-only inside the container.
+
+### Remote Administration
+
+When outside the LAN, forward local port 3002 to
+`192.168.254.138:3002` through SSH over Tailscale. Grafana is then available at
+`http://127.0.0.1:3002`.
+
+This administrative tunnel does not expose Grafana publicly.
+
 ## Administration
 
 Start or update:

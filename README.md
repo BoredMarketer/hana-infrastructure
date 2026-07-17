@@ -48,3 +48,18 @@ Scripts are stored in:
 
 ```text
 /srv/scripts
+```
+
+---
+
+## Architecture Decisions
+
+Architecture decision records are stored in:
+
+```text
+/srv/docs/adr
+```
+
+Current implemented decision:
+
+- ADR-013: Grafana as Code
