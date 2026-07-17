@@ -1,0 +1,22 @@
+[Unit]
+Description=Publish allowlisted Hana data to home_public
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /srv/scripts/home-energy/publication/publish-home-public.py
+User=root
+Group=root
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+ReadOnlyPaths=/srv/scripts/home-energy/publication
+ReadOnlyPaths=/srv/data/home-public/secrets
+
+StandardOutput=journal
+StandardError=journal
