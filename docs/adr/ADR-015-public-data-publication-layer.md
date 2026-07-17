@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted; implementation pending.
+Accepted; implementation in progress.
 
 ## Date
 
@@ -166,9 +166,13 @@ an explicit allowlist rather than field exclusion.
 
 ## Verification
 
+Completed:
+
+- Created home_public with a rolling 7,200-second retention period.
+- Verified the new bucket contained no measurements before publication.
+
 Pending:
 
-- Confirm home_public has exactly 7,200 seconds of retention.
 - Confirm publisher access is limited to read home_energy and write home_public.
 - Confirm public-reader access is limited to read home_public.
 - Confirm only approved measurements, fields, and tags are present.
