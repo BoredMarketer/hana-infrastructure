@@ -107,6 +107,10 @@ The dashboard shows PV generation, battery state and power, household load,
 current Open-Meteo temperature, heat index, wet-bulb temperature, and telemetry
 freshness. Grid import and export are intentionally omitted.
 
+PV generation and household load are always displayed in watts. Panels are
+organized into battery, current power and temperature, and weather and
+telemetry rows.
+
 The provider checks for file changes every 30 seconds. Dashboard files are
 mounted read-only inside the container.
 
