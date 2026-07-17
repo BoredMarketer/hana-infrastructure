@@ -1,0 +1,1112 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "percent"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/radiation/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: W/m²"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 22,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -1h, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"hourly_forecast\" and\n      contains(\n        value: r._field,\n        set: [\n          \"cloud_cover_pct\",\n          \"shortwave_radiation_w_m2\",\n          \"direct_radiation_w_m2\",\n          \"diffuse_radiation_w_m2\"\n        ]\n      )\n  )",
+          "refId": "A"
+        }
+      ],
+      "title": "Cloud Cover and Solar Radiation",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "none",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Clear"
+                },
+                "1": {
+                  "text": "Mainly clear"
+                },
+                "2": {
+                  "text": "Partly cloudy"
+                },
+                "3": {
+                  "text": "Overcast"
+                },
+                "45": {
+                  "text": "Fog"
+                },
+                "48": {
+                  "text": "Rime fog"
+                },
+                "51": {
+                  "text": "Light drizzle"
+                },
+                "53": {
+                  "text": "Drizzle"
+                },
+                "55": {
+                  "text": "Heavy drizzle"
+                },
+                "56": {
+                  "text": "Freezing drizzle"
+                },
+                "57": {
+                  "text": "Heavy freezing drizzle"
+                },
+                "61": {
+                  "text": "Light rain"
+                },
+                "63": {
+                  "text": "Rain"
+                },
+                "65": {
+                  "text": "Heavy rain"
+                },
+                "66": {
+                  "text": "Freezing rain"
+                },
+                "67": {
+                  "text": "Heavy freezing rain"
+                },
+                "71": {
+                  "text": "Light snow"
+                },
+                "73": {
+                  "text": "Snow"
+                },
+                "75": {
+                  "text": "Heavy snow"
+                },
+                "77": {
+                  "text": "Snow grains"
+                },
+                "80": {
+                  "text": "Light showers"
+                },
+                "81": {
+                  "text": "Rain showers"
+                },
+                "82": {
+                  "text": "Heavy showers"
+                },
+                "85": {
+                  "text": "Light snow showers"
+                },
+                "86": {
+                  "text": "Heavy snow showers"
+                },
+                "95": {
+                  "text": "Thunderstorm"
+                },
+                "96": {
+                  "text": "Thunderstorm and hail"
+                },
+                "99": {
+                  "text": "Severe thunderstorm"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 0,
+        "y": 9
+      },
+      "id": 1,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -6h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"current\" and\n      r._field == \"weather_code\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Current Conditions",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 4,
+        "y": 9
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -6h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"current\" and\n      r._field == \"temperature_2m_c\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Temperature",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 8,
+        "y": 9
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -6h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"current\" and\n      r._field == \"apparent_temperature_c\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Feels Like",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 9
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -6h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"current\" and\n      r._field == \"heat_index_c\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Heat Index",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 9
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -6h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"current\" and\n      r._field == \"wet_bulb_temperature_2m_c\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Wet Bulb",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 9
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -6h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"current\" and\n      r._field == \"relative_humidity_2m_pct\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Humidity",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "velocitykmh"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 0,
+        "y": 14
+      },
+      "id": 7,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -6h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"current\" and\n      r._field == \"wind_speed_10m_kmh\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Wind Speed",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "degree"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 6,
+        "y": 14
+      },
+      "id": 8,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -6h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"current\" and\n      r._field == \"wind_direction_10m_deg\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Wind Direction",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 14
+      },
+      "id": 9,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -6h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"current\" and\n      r._field == \"cloud_cover_pct\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Cloud Cover",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "lengthmm"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 14
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -6h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"current\" and\n      r._field == \"rain_mm\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Current Rain",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 19
+      },
+      "id": 20,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -1h, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"hourly_forecast\" and\n      contains(\n        value: r._field,\n        set: [\n          \"temperature_2m_c\",\n          \"heat_index_c\",\n          \"wet_bulb_temperature_2m_c\"\n        ]\n      )\n  )",
+          "refId": "A"
+        }
+      ],
+      "title": "72-Hour Temperature Forecast",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "percent"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/rain_mm/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "lengthmm"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 19
+      },
+      "id": 21,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -1h, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"hourly_forecast\" and\n      contains(\n        value: r._field,\n        set: [\n          \"precipitation_probability_pct\",\n          \"rain_mm\"\n        ]\n      )\n  )",
+          "refId": "A"
+        }
+      ],
+      "title": "72-Hour Rain Forecast",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "temperature_min_c"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Low"
+              },
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "temperature_max_c"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "High"
+              },
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "precipitation_probability_max_pct"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rain Chance"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "rain_sum_mm"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Rain"
+              },
+              {
+                "id": "unit",
+                "value": "lengthmm"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sunshine_duration_s"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sunshine"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "id": 23,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "enablePagination": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": false,
+            "displayName": "Time"
+          }
+        ]
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -24h, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_weather\" and\n      r.source == \"open_meteo\" and\n      r.record_type == \"daily_forecast\" and\n      contains(\n        value: r._field,\n        set: [\n          \"weather_code\",\n          \"temperature_min_c\",\n          \"temperature_max_c\",\n          \"precipitation_probability_max_pct\",\n          \"rain_sum_mm\",\n          \"sunshine_duration_s\"\n        ]\n      )\n  )\n  |> pivot(\n      rowKey: [\"_time\"],\n      columnKey: [\"_field\"],\n      valueColumn: \"_value\"\n  )\n  |> keep(columns: [\n      \"_time\",\n      \"weather_code\",\n      \"temperature_min_c\",\n      \"temperature_max_c\",\n      \"precipitation_probability_max_pct\",\n      \"rain_sum_mm\",\n      \"sunshine_duration_s\"\n  ])\n  |> sort(columns: [\"_time\"])",
+          "refId": "A"
+        }
+      ],
+      "title": "Three-Day Forecast",
+      "type": "table"
+    }
+  ],
+  "refresh": "15m",
+  "schemaVersion": 41,
+  "tags": [
+    "home-weather",
+    "provisioned",
+    "analytics"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now",
+    "to": "now+3d"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Home Weather Analytics",
+  "uid": "home-weather-analytics",
+  "version": 3,
+  "weekStart": "monday"
+}

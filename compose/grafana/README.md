@@ -95,7 +95,7 @@ Provisioning definitions:
 /srv/compose/grafana/provisioning
 ```
 
-### Managed Dashboard
+### Managed Dashboards
 
 `Home Energy — Local Overview` is provisioned from
 `dashboards/home-energy-local-overview.json`.
@@ -110,6 +110,15 @@ freshness. Grid import and export are intentionally omitted.
 PV generation and household load are always displayed in watts. Panels are
 organized into battery, current power and temperature, and weather and
 telemetry rows.
+
+`Home Weather Analytics` is provisioned from
+`dashboards/home-weather-analytics.json`, with stable UID
+`home-weather-analytics`.
+
+It displays current Open-Meteo conditions, 72-hour temperature and rain
+forecasts, and a three-day daily forecast. Cloud cover and solar radiation are
+given a full-width top panel because they are primary inputs for anticipating
+PV generation.
 
 The provider checks for file changes every 30 seconds. Dashboard files are
 mounted read-only inside the container.
