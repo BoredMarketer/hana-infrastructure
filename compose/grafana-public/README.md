@@ -46,3 +46,18 @@ Validate or deploy with `sudo docker compose` because the secret file is
 intentionally unreadable to non-root users.
 
 The dashboard directory is mounted read-only and provisioned every 30 seconds.
+
+## Dashboard
+
+Provisioned dashboard: `Hana Home Energy`
+
+- UID: `home-public-overview`
+- Version: 4
+- Refresh: one minute
+- Default range: last two hours
+- Panels: 13 current-value cards across five rows
+
+Instantaneous solar and battery power are forced to watts.
+
+System health converts the published boolean to a numeric display mapping.
+No historical charts or private fields are included.

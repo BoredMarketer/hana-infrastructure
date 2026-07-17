@@ -31,6 +31,7 @@ Hana follows a Docker-first architecture with Git-managed infrastructure, persis
 | Beszel | ✅ | TCP 8090; LAN and Tailnet |
 | Uptime Kuma | ✅ | TCP 3001; LAN and Tailnet |
 | Grafana | ✅ | TCP 3002; LAN only |
+| Public Grafana | ✅ | TCP 3003; LAN only |
 | PostgreSQL (TimescaleDB) | ✅ | Internal Docker network |
 | Diun | ✅ | Internal Docker network |
 | Samba | ✅ | TCP 445; LAN and Tailnet |
@@ -72,3 +73,4 @@ Current implemented decisions:
 - ADR-013: Grafana as Code
 - ADR-014: Battery Forecasting
 - ADR-015: Public Data Publication Layer
+- ADR-016: LAN-Only Public Grafana

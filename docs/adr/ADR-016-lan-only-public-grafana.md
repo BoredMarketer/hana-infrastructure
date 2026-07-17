@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted; implementation pending.
+Accepted and implemented; internet exposure pending.
 
 ## Date
 
@@ -78,11 +78,17 @@ administrator Grafana instance.
 
 ## Verification
 
-Pending:
+Completed:
 
-- Confirm only port 3003 on the LAN address is published.
-- Confirm anonymous users receive Viewer access.
-- Confirm the only datasource targets home_public.
-- Confirm the datasource token cannot read home_energy.
-- Confirm provisioned dashboards contain only approved current fields.
-- Confirm local administrator Grafana remains healthy and unchanged.
+- Confirmed only LAN address port 3003 is published.
+- Confirmed anonymous users can access the dashboard as Viewer.
+- Confirmed the only datasource targets home_public.
+- Confirmed the datasource authorization cannot read home_energy.
+- Confirmed the provisioned dashboard contains 13 approved current fields.
+- Confirmed Grafana 13.0.3 does not emit decrypted datasource credentials.
+- Confirmed local administrator Grafana remains healthy and unchanged.
+
+Pending before internet exposure:
+
+- Upgrade to a stable release containing the InfluxDB logging fix.
+- Rotate the public-reader token after the upgrade.
