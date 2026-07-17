@@ -1,0 +1,634 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": true,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "watt"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      contains(\n        value: r._field,\n        set: [\n          \"inverter_output_power_w\",\n          \"load_power_w\"\n        ]\n      )\n  )\n  |> aggregateWindow(\n      every: v.windowPeriod,\n      fn: mean,\n      createEmpty: false\n  )\n  |> pivot(\n      rowKey: [\"_time\"],\n      columnKey: [\"_field\"],\n      valueColumn: \"_value\"\n  )\n  |> map(fn: (r) => ({\n      _time: r._time,\n      \"Inverter Supply\":\n        if r.inverter_output_power_w > r.load_power_w then\n          r.load_power_w\n        else\n          r.inverter_output_power_w,\n      \"Grid Supply\":\n        if r.load_power_w > r.inverter_output_power_w then\n          r.load_power_w - r.inverter_output_power_w\n        else\n          0.0,\n      \"Household Consumption\": -1.0 * r.load_power_w\n  }))",
+          "refId": "A"
+        }
+      ],
+      "title": "AC Supply and Household Consumption",
+      "type": "timeseries",
+      "description": "AC-side balance. Inverter Supply plus Grid Supply equals Household Consumption. PV and battery DC readings are intentionally not added directly to this chart."
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_pv_energy_kwh\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Total PV Generated Today",
+      "type": "stat",
+      "description": "All PV energy generated today, including PV used directly by the household and PV sent into the battery. Do not add battery charge to this value."
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_consumption_kwh\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Household Consumption Today",
+      "type": "stat",
+      "description": "Total household energy consumption reported by the inverter today."
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 14
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_battery_charge_kwh\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Battery Charged Today",
+      "type": "stat",
+      "description": "Energy transferred into the battery today. This is storage throughput, not additional generation, and may include energy already counted in total PV generation."
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 14
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_battery_discharge_kwh\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Battery Discharged Today",
+      "type": "stat",
+      "description": "Energy transferred out of the battery today. In the daily source chart, this is classified as Battery Supply."
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 14
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Grid Import Today",
+      "type": "stat",
+      "description": "Measured energy imported from the grid today. In the daily source chart, this is classified as Grid Supply."
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 19
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"battery_soc_pct\"\n  )\n  |> aggregateWindow(\n      every: v.windowPeriod,\n      fn: mean,\n      createEmpty: false\n  )",
+          "refId": "A"
+        }
+      ],
+      "title": "Battery State of Charge",
+      "type": "timeseries",
+      "description": "Battery state of charge over the selected time range."
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": true,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "watt"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 19
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"battery_power_w\"\n  )\n  |> aggregateWindow(\n      every: v.windowPeriod,\n      fn: mean,\n      createEmpty: false\n  )",
+          "refId": "A"
+        }
+      ],
+      "title": "Battery Power",
+      "type": "timeseries",
+      "description": "Signed battery power. Positive values indicate discharge; negative values indicate charging."
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 28
+      },
+      "id": 10,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.9,
+        "fullHighlight": false,
+        "groupWidth": 0.75,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "auto",
+        "showValue": "auto",
+        "stacking": "normal",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "import \"timezone\"\n\noption location = timezone.location(name: \"Asia/Singapore\")\n\nfrom(bucket: \"home_energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      contains(\n        value: r._field,\n        set: [\n          \"daily_consumption_kwh\",\n          \"daily_battery_discharge_kwh\",\n          \"daily_grid_import_kwh\"\n        ]\n      )\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_stop\"\n  )\n  |> pivot(\n      rowKey: [\"_time\"],\n      columnKey: [\"_field\"],\n      valueColumn: \"_value\"\n  )\n  |> map(fn: (r) => ({\n      _time: r._time,\n      \"PV Direct\":\n        if (\n          r.daily_consumption_kwh -\n          r.daily_grid_import_kwh -\n          r.daily_battery_discharge_kwh\n        ) > 0.0 then\n          r.daily_consumption_kwh -\n          r.daily_grid_import_kwh -\n          r.daily_battery_discharge_kwh\n        else\n          0.0,\n      \"Battery Supply\": r.daily_battery_discharge_kwh,\n      \"Grid Supply\": r.daily_grid_import_kwh\n  }))\n  |> keep(columns: [\n      \"_time\",\n      \"PV Direct\",\n      \"Battery Supply\",\n      \"Grid Supply\"\n  ])\n  |> sort(columns: [\"_time\"])",
+          "refId": "A"
+        }
+      ],
+      "title": "Daily Household Energy Sources",
+      "type": "barchart",
+      "description": "Balanced household source attribution. PV Direct is derived as Household Consumption minus Grid Supply minus Battery Supply, preventing PV stored and later discharged from being counted twice."
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 41,
+  "tags": [
+    "home-energy",
+    "provisioned",
+    "analytics"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Home Energy Analytics",
+  "uid": "home-energy-analytics",
+  "version": 5,
+  "weekStart": "monday"
+}

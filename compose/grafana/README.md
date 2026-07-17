@@ -120,6 +120,18 @@ forecasts, and a three-day daily forecast. Cloud cover and solar radiation are
 given a full-width top panel because they are primary inputs for anticipating
 PV generation.
 
+`Home Energy Analytics` is provisioned from
+`dashboards/home-energy-analytics.json`, with stable UID
+`home-energy-analytics`.
+
+It provides AC-side supply and consumption analysis, daily inverter counters,
+battery history, and balanced daily household source attribution. The source
+attribution classifies household energy as PV Direct, Battery Supply, or Grid
+Supply without counting PV stored in the battery twice.
+
+Grid export is omitted because the installation does not sell energy back to
+the grid.
+
 The provider checks for file changes every 30 seconds. Dashboard files are
 mounted read-only inside the container.
 
