@@ -1,0 +1,24 @@
+apiVersion: 1
+
+deleteDatasources:
+  - name: Home Energy InfluxDB
+    orgId: 1
+
+datasources:
+  - name: Home Energy InfluxDB
+    uid: home-energy-influxdb
+    orgId: 1
+    type: influxdb
+    access: proxy
+    url: $INFLUXDB_GRAFANA_URL
+    isDefault: true
+    editable: false
+
+    jsonData:
+      version: Flux
+      organization: $INFLUXDB_GRAFANA_ORG
+      defaultBucket: $INFLUXDB_GRAFANA_BUCKET
+      tlsSkipVerify: false
+
+    secureJsonData:
+      token: $INFLUXDB_GRAFANA_TOKEN

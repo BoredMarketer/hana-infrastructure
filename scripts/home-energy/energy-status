@@ -1,0 +1,199 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SECRETS_FILE="/srv/data/influxdb/secrets/influxdb.env"
+
+if [[ ! -r "$SECRETS_FILE" ]]; then
+    echo "Error: cannot read $SECRETS_FILE" >&2
+    exit 1
+fi
+
+ADMIN_TOKEN="$(
+    awk '
+        /^DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=/ {
+            sub(/^[^=]*=/, "")
+            print
+            exit
+        }
+    ' "$SECRETS_FILE"
+)"
+
+if [[ -z "$ADMIN_TOKEN" ]]; then
+    echo "Error: InfluxDB administrator token was not found." >&2
+    exit 1
+fi
+
+QUERY='
+from(bucket: "home_energy")
+  |> range(start: -10m)
+  |> filter(fn: (r) => r._measurement == "home_energy")
+  |> filter(fn: (r) =>
+    r._field == "battery_soc_pct" or
+    r._field == "battery_power_w" or
+    r._field == "battery_voltage_v" or
+    r._field == "battery_current_a" or
+    r._field == "battery_temperature_c" or
+    r._field == "pv_power_w" or
+    r._field == "load_power_w" or
+    r._field == "grid_power_w" or
+    r._field == "grid_import_power_w" or
+    r._field == "grid_export_power_w" or
+    r._field == "daily_pv_energy_kwh" or
+    r._field == "daily_consumption_kwh" or
+    r._field == "daily_grid_import_kwh" or
+    r._field == "daily_grid_export_kwh"
+  )
+  |> last()
+  |> keep(columns: ["_time", "_field", "_value"])
+'
+
+sudo docker exec influxdb influx query \
+    --host http://localhost:8086 \
+    --org hana \
+    --token "$ADMIN_TOKEN" \
+    --raw \
+    "$QUERY" |
+python3 -c '
+import csv
+import sys
+from datetime import datetime, timezone
+
+values = {}
+latest_time = None
+
+lines = (
+    line
+    for line in sys.stdin
+    if line.strip() and not line.startswith("#")
+)
+
+reader = csv.DictReader(lines)
+
+for row in reader:
+    field = row.get("_field")
+    raw_value = row.get("_value")
+    timestamp = row.get("_time")
+
+    if not field:
+        continue
+
+    try:
+        values[field] = float(raw_value)
+    except (TypeError, ValueError):
+        values[field] = raw_value
+
+    if timestamp:
+        try:
+            parsed = datetime.fromisoformat(
+                timestamp.replace("Z", "+00:00")
+            )
+        except ValueError:
+            continue
+
+        if latest_time is None or parsed > latest_time:
+            latest_time = parsed
+
+
+def value(name, default=None):
+    return values.get(name, default)
+
+
+def fmt(number, decimals=0):
+    if number is None:
+        return "-"
+    try:
+        return f"{float(number):,.{decimals}f}"
+    except (TypeError, ValueError):
+        return str(number)
+
+
+soc = value("battery_soc_pct")
+battery_power = value("battery_power_w")
+
+if battery_power is None:
+    battery_state = "Unknown"
+elif battery_power > 25:
+    battery_state = "Discharging"
+elif battery_power < -25:
+    battery_state = "Charging"
+else:
+    battery_state = "Idle"
+
+if latest_time is None:
+    sample_age = None
+    collector_status = "NO DATA"
+else:
+    sample_age = max(
+        0,
+        int(
+            (
+                datetime.now(timezone.utc) - latest_time
+            ).total_seconds()
+        ),
+    )
+    collector_status = "OK" if sample_age <= 180 else "STALE"
+
+print("=" * 46)
+print(" Hana Home Energy")
+print("=" * 46)
+print()
+
+print("Battery")
+print(f"  SOC             : {fmt(soc)} %")
+print(f"  State           : {battery_state}")
+print(
+    f"  Power           : "
+    f"{fmt(abs(battery_power) if battery_power is not None else None)} W"
+)
+print("  Voltage         : {} V".format(
+    fmt(value("battery_voltage_v"), 2)
+))
+print("  Current         : {} A".format(
+    fmt(value("battery_current_a"), 1)
+))
+print("  Temperature     : {} °C".format(
+    fmt(value("battery_temperature_c"), 1)
+))
+print()
+
+print("System Flow")
+print("  Solar Input     : {} W".format(
+    fmt(value("pv_power_w"))
+))
+print("  House Load      : {} W".format(
+    fmt(value("load_power_w"))
+))
+print("  Grid Power      : {} W".format(
+    fmt(value("grid_power_w"))
+))
+print("  Grid Import     : {} W".format(
+    fmt(value("grid_import_power_w"))
+))
+print("  Grid Export     : {} W".format(
+    fmt(value("grid_export_power_w"))
+))
+print()
+
+print("Today")
+print("  Solar Energy    : {} kWh".format(
+    fmt(value("daily_pv_energy_kwh"), 1)
+))
+print("  Consumption     : {} kWh".format(
+    fmt(value("daily_consumption_kwh"), 1)
+))
+print("  Grid Import     : {} kWh".format(
+    fmt(value("daily_grid_import_kwh"), 1)
+))
+print("  Grid Export     : {} kWh".format(
+    fmt(value("daily_grid_export_kwh"), 1)
+))
+print()
+
+print("Collector")
+print(f"  Status          : {collector_status}")
+print(
+    "  Sample Age      : "
+    + (f"{sample_age} seconds" if sample_age is not None else "Unknown")
+)
+print("=" * 46)
+'

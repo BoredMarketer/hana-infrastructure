@@ -1,11 +1,10 @@
-cat >/srv/README.md <<'EOF'
 # Hana Homelab
 
 ## Overview
 
 This repository contains the configuration, documentation, and operational scripts for the **Hana** Ubuntu Server 26.04 LTS homelab.
 
-The homelab follows a Docker-first architecture with Git-managed infrastructure, comprehensive documentation, and private management services.
+Hana follows a Docker-first architecture with Git-managed infrastructure, persistent application data under `/srv/data`, and private-by-default network exposure.
 
 ---
 
@@ -13,28 +12,33 @@ The homelab follows a Docker-first architecture with Git-managed infrastructure,
 
 | Directory | Purpose |
 |-----------|---------|
-| `/srv/backups` | Backup storage |
+| `/srv/backups` | Backup staging and repositories |
 | `/srv/compose` | Docker Compose projects |
 | `/srv/data` | Persistent application data |
-| `/srv/docs` | Documentation |
+| `/srv/docs` | Infrastructure and service documentation |
 | `/srv/downloads` | Temporary downloads |
 | `/srv/scripts` | Operational and automation scripts |
-| `/srv/shared` | Shared user files |
+| `/srv/shared` | Canonical shared user files |
 
 ---
 
 ## Deployed Services
 
-| Service | Status | Port / Exposure |
-|---------|:------:|-----------------|
-| Portainer | ✅ | TCP 9443 |
-| Homepage | ✅ | TCP 3000 |
-| Beszel | ✅ | TCP 8090 |
-| Uptime Kuma | ✅ | TCP 3001 |
+| Service | Status | Port or Exposure |
+|---------|:------:|------------------|
+| Portainer | ✅ | TCP 9443; LAN and Tailnet |
+| Homepage | ✅ | TCP 3000; LAN and Tailnet |
+| Beszel | ✅ | TCP 8090; LAN and Tailnet |
+| Uptime Kuma | ✅ | TCP 3001; LAN and Tailnet |
+| Grafana | ✅ | TCP 3002; LAN only |
 | PostgreSQL (TimescaleDB) | ✅ | Internal Docker network |
 | Diun | ✅ | Internal Docker network |
-| Samba | ✅ | TCP 445 (LAN / Tailnet) |
-| OpenSSH SFTP | ✅ | TCP 22 (LAN / Tailnet) |
+| Samba | ✅ | TCP 445; LAN and Tailnet |
+| OpenSSH SFTP | ✅ | TCP 22; LAN and Tailnet |
+| Node-RED | ✅ | TCP 1880; LAN and Tailnet |
+| SSH Login Dashboard | ✅ | Local SSH sessions |
+
+Node-RED is deployed as a shared automation platform. Operational hardening, editor authentication, persistent credential encryption, and the first production flows will be completed with its initial workload.
 
 ---
 

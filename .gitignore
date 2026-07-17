@@ -18,6 +18,13 @@ logs/
 *.sqlite
 *.sqlite3
 
+# Python-generated files
+__pycache__/
+*.py[cod]
+
+# Local pre-change copies
+*.pre-*
+
 # Backup repositories
 *.restic
 

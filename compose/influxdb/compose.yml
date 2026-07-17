@@ -1,0 +1,29 @@
+services:
+  influxdb:
+    image: influxdb:${INFLUXDB_VERSION}
+    container_name: influxdb
+
+    restart: unless-stopped
+
+    ports:
+      - "8086:8086"
+
+    environment:
+      TZ: ${TZ}
+
+    env_file:
+      - /srv/data/influxdb/secrets/influxdb.env
+
+    volumes:
+      - /srv/data/influxdb/data:/var/lib/influxdb2
+      - /srv/data/influxdb/config:/etc/influxdb2
+
+    networks:
+      - homelab
+
+    labels:
+      diun.enable: "true"
+
+networks:
+  homelab:
+    external: true

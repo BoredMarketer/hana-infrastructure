@@ -1,0 +1,16 @@
+apiVersion: 1
+
+providers:
+  - name: Home Energy
+    orgId: 1
+    folder: Home Energy
+    folderUid: home-energy
+    type: file
+    disableDeletion: true
+    editable: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

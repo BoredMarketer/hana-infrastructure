@@ -1,0 +1,30 @@
+services:
+  node-red:
+    image: nodered/node-red:${NODE_RED_VERSION}
+    container_name: node-red
+
+    restart: unless-stopped
+
+    ports:
+      - "1880:1880"
+
+    environment:
+      TZ: ${TZ}
+
+    env_file:
+      - /srv/data/node-red/secrets/node-red-security.env
+      - /srv/data/node-red/secrets/deye.env
+      - /srv/data/node-red/secrets/influxdb.env
+
+    volumes:
+      - /srv/data/node-red:/data
+
+    networks:
+      - homelab
+
+    labels:
+      diun.enable: "true"
+
+networks:
+  homelab:
+    external: true
