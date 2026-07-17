@@ -1,0 +1,22 @@
+[Unit]
+Description=Calculate Hana battery forecasts
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /srv/scripts/home-energy/forecast/battery-forecast.py
+User=root
+Group=root
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+ReadOnlyPaths=/srv/scripts/home-energy/forecast
+ReadOnlyPaths=/srv/data/home-energy/secrets
+
+StandardOutput=journal
+StandardError=journal

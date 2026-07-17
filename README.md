@@ -50,6 +50,10 @@ Scripts are stored in:
 /srv/scripts
 ```
 
+Battery forecasting is provided by the Git-managed calculator and systemd units
+under `/srv/scripts/home-energy/forecast`. Forecasts are advisory and are
+recorded every 15 minutes for calibration and later visualization.
+
 ---
 
 ## Architecture Decisions
@@ -60,6 +64,7 @@ Architecture decision records are stored in:
 /srv/docs/adr
 ```
 
-Current implemented decision:
+Current implemented decisions:
 
 - ADR-013: Grafana as Code
+- ADR-014: Battery Forecasting
