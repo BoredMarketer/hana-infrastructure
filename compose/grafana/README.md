@@ -144,6 +144,32 @@ the separate Weather Analytics dashboard.
 Energy Independence is displayed as a single percentage based on the share of
 daily household consumption not supplied by direct grid import.
 
+`Home Battery Forecast` is provisioned from
+`dashboards/home-battery-forecast.json`, with stable UID
+`home-battery-forecast`.
+
+It displays the current battery state, operating mode, forecast confidence,
+learning coverage, policy-aware time to the 30% reserve, PV-only time to full,
+battery SOC history, and forecast history. Forecasts are advisory and do not
+control the inverter or battery.
+
+The model requires accumulated household-load history and local PV calibration.
+Low confidence is expected during the initial learning period. The first
+meaningful calibration review is scheduled after seven complete days of data,
+around 2026-07-24. Until that review, its calculations and approved version-2
+layout should remain unchanged.
+
+### Known Grafana 13.1.0 Logging Issue
+
+Grafana 13.1.0 has an upstream regression that causes the InfluxDB backend
+plugin to write debug query records even when normal logging is set to `info`.
+Those records can include decrypted datasource credentials.
+
+Do not copy or share raw Grafana Flux query logs. Upgrade to a stable Grafana
+13.2.x release containing the upstream fix when available, then rotate the
+Grafana InfluxDB read-only authorization and recreate the Grafana container to
+discard affected container logs.
+
 The provider checks for file changes every 30 seconds. Dashboard files are
 mounted read-only inside the container.
 
