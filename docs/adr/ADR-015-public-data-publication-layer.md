@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted; implementation in progress.
+Accepted and implemented.
 
 ## Date
 
@@ -176,9 +176,7 @@ Completed:
 - Stored both tokens in root-owned mode-0600 files outside Git.
 - Functionally confirmed both authorizations are denied access outside their
   read scopes.
-
-Pending:
-
-- Confirm only approved measurements, fields, and tags are present.
-- Confirm prohibited fields cannot be queried through the public authorization.
-- Confirm publishing resumes without reinitialization after interruption.
+- Implemented the allowlist-only publisher and hardened one-minute timer.
+- Verified exactly two measurements, thirteen fields, and two public tag keys.
+- Confirmed representative prohibited fields return no public data.
+- Confirmed publication resumes automatically after a timer interruption.

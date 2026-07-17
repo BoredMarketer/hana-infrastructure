@@ -54,6 +54,9 @@ Battery forecasting is provided by the Git-managed calculator and systemd units
 under `/srv/scripts/home-energy/forecast`. Forecasts are advisory and are
 recorded every 15 minutes for calibration and later visualization.
 
+The public data publication layer under `/srv/scripts/home-energy/publication`
+copies only approved current values into the two-hour `home_public` bucket.
+
 ---
 
 ## Architecture Decisions
@@ -68,3 +71,4 @@ Current implemented decisions:
 
 - ADR-013: Grafana as Code
 - ADR-014: Battery Forecasting
+- ADR-015: Public Data Publication Layer
