@@ -132,6 +132,18 @@ Supply without counting PV stored in the battery twice.
 Grid export is omitted because the installation does not sell energy back to
 the grid.
 
+`Home Energy Comprehensive Analytics` is provisioned from
+`dashboards/home-comprehensive-analytics.json`, with stable UID
+`home-comprehensive-analytics`.
+
+It combines energy-system health, current power and battery state, AC supply
+and household consumption, solar irradiance, battery history, and daily
+household energy-source attribution. Temperature and rain analysis remain in
+the separate Weather Analytics dashboard.
+
+Energy Independence is displayed as a single percentage based on the share of
+daily household consumption not supplied by direct grid import.
+
 The provider checks for file changes every 30 seconds. Dashboard files are
 mounted read-only inside the container.
 
