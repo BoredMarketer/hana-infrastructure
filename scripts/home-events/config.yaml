@@ -1,0 +1,28 @@
+api:
+  summary_url: "http://172.18.0.1:9123/summary"
+  timeout_seconds: 5
+  poll_interval_seconds: 30
+
+state:
+  file: "/srv/scripts/home-events/state.json"
+
+providers:
+  telegram:
+    enabled: false
+    bot_token: ""
+    chat_ids:
+      household: ""
+      admin: ""
+
+thresholds:
+  battery:
+    warning_soc: 45
+    critical_soc: 25
+    hysteresis_percent: 2
+
+events:
+  grid_lost: true
+  grid_restored: true
+  inverter_fault: true
+  battery_warning: true
+  battery_critical: true
