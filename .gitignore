@@ -44,3 +44,31 @@ Thumbs.db
 # User data (not tracked by Git)
 shared/**
 !shared/.gitkeep
+
+# Local backup and temporary files
+*.bak
+*.backup
+*.backup-*
+*.bak-*
+*.pyc
+*~
+# Timestamped script backups
+scripts/**/*.bak
+scripts/**/*.bak-*
+scripts/**/*.backup-*
+scripts/**/*.pyc
+scripts/**/__pycache__/
+# Runtime state and logs
+scripts/home-events/state.json
+compose/dashboard-api/logs/
+compose/energy-assistant/__pycache__/
+# Secrets and environment files
+*.env
+secrets/
+**/secrets/
+# Nested repositories and checked-out application repos
+repos/
+
+# Backup files with suffixes after .bak or .backup
+*.bak.*
+*.backup.*
