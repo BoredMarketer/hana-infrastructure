@@ -27,6 +27,18 @@ ENERGY_SOURCE_FIELDS = {
     "data_complete",
 }
 
+FORECAST_FIELDS = {
+    "time_to_30_policy_unix_s",
+    "time_to_30_expected_unix_s",
+    "time_to_30_conservative_unix_s",
+    "time_to_30_optimistic_unix_s",
+    "fill_confidence_pct",
+    "learning_coverage_pct",
+    "forecast_confidence_pct",
+    "forecast_confidence_label",
+    "operating_mode",
+}
+
 WEATHER_CURRENT_FIELDS = {
     "temperature_2m_c": "temperature_c",
     "heat_index_c": "heat_index_c",
@@ -158,7 +170,9 @@ def encode_fields(fields: dict[str, object]) -> str:
     encoded = []
 
     for key, value in fields.items():
-        if isinstance(value, bool):
+        if value is None:
+            continue
+        elif isinstance(value, bool):
             encoded.append(f"{key}={'true' if value else 'false'}")
         elif isinstance(value, int):
             encoded.append(f"{key}={value}i")
@@ -166,8 +180,13 @@ def encode_fields(fields: dict[str, object]) -> str:
             if not math.isfinite(value):
                 raise RuntimeError(f"Non-finite public field: {key}")
             encoded.append(f"{key}={value}")
+        elif isinstance(value, str):
+            escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+            encoded.append(f'{key}="{escaped}"')
         else:
-            raise RuntimeError(f"Unsupported public field type: {key}")
+            raise RuntimeError(
+                f"Unsupported public field type: {key} ({type(value).__name__})"
+            )
 
     return ",".join(encoded)
 
@@ -231,6 +250,14 @@ def build_public_fields(
     data_complete = parse_bool(energy["data_complete"][1])
     battery_power_w = parse_number(energy["battery_power_w"][1])
 
+    forecast = latest_fields(
+        token,
+        "battery_forecast",
+        FORECAST_FIELDS,
+        extra_filter='and r.site == "hana"',
+        lookback="-2h",
+    )
+
     energy_fields = {
         "pv_power_w": parse_number(energy["pv_power_w"][1]),
         "battery_soc_pct": parse_number(energy["battery_soc_pct"][1]),
@@ -243,6 +270,12 @@ def build_public_fields(
         "system_healthy": (
             data_complete and telemetry_age_s <= FRESH_AFTER_SECONDS
         ),
+        "battery_reserve_time_unix_s": int(parse_number(forecast["time_to_30_expected_unix_s"][1])),
+        "battery_reserve_earliest_unix_s": int(parse_number(forecast["time_to_30_conservative_unix_s"][1])),
+        "battery_reserve_latest_unix_s": int(parse_number(forecast["time_to_30_optimistic_unix_s"][1])),
+        "forecast_confidence_pct": parse_number(forecast["forecast_confidence_pct"][1]),
+        "forecast_confidence_label": forecast["forecast_confidence_label"][1],
+        "learning_coverage_pct": parse_number(forecast["learning_coverage_pct"][1]),
     }
 
     current_weather = latest_fields(

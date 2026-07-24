@@ -1,0 +1,1245 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Household consumption, grid dependence, energy independence, and forecasts for the current reporting cycle from the 16th through the 15th.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Household Consumption Today",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "mappings": [],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_consumption_kwh\"\n  )\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Grid Supply Today",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 2,
+          "mappings": [],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 5
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Energy Independence Today",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "Calculating",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "green",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "consumption = from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_consumption_kwh\"\n  )\n  |> group()\n  |> last()\n  |> map(fn: (r) => ({\n      key: \"today\",\n      consumption: float(v: r._value)\n  }))\n\ngrid = from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> group()\n  |> last()\n  |> map(fn: (r) => ({\n      key: \"today\",\n      grid: float(v: r._value)\n  }))\n\njoin(\n    tables: {\n        consumption: consumption,\n        grid: grid\n    },\n    on: [\"key\"]\n)\n  |> map(fn: (r) => {\n      independence =\n          if r.consumption <= 0.0 then 0.0\n          else 100.0 * (1.0 - r.grid / r.consumption)\n\n      return {\n          _time: now(),\n          _field: \"Energy Independence Today\",\n          _value:\n              if independence < 0.0 then 0.0\n              else if independence > 100.0 then 100.0\n              else independence\n      }\n  })"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Cycle-to-Date Consumption",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"date\"\nimport \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\ntoday = now()\ncurrentDay = date.monthDay(t: today, location: location)\n\ncurrentMonthStart = date.truncate(\n    t: today,\n    unit: 1mo,\n    location: location\n)\n\ncycleStart =\n    if currentDay >= 16 then\n        date.add(\n            d: 15d,\n            to: currentMonthStart,\n            location: location\n        )\n    else\n        date.add(\n            d: 15d,\n            to: date.sub(\n                d: 1mo,\n                from: currentMonthStart,\n                location: location\n            ),\n            location: location\n        )\n\ncycleEnd = date.add(\n    d: 1mo,\n    to: cycleStart,\n    location: location\n)\n\nelapsedDays =\n    int(\n        v: float(\n            v: uint(v: today) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    ) + 1\n\ncycleDays =\n    int(\n        v: float(\n            v: uint(v: cycleEnd) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    )\n\nremainingDays =\n    if cycleDays > elapsedDays then\n        cycleDays - elapsedDays\n    else\n        0\n\n\nfrom(bucket: \"home_energy\")\n  |> range(start: cycleStart, stop: cycleEnd)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_consumption_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> group()\n  |> sum()\n  |> map(fn: (r) => ({\n      _time: now(),\n      _field: \"Cycle-to-Date Consumption\",\n      _value: float(v: r._value)\n  }))"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Cycle-to-Date Grid Supply",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 150
+              },
+              {
+                "color": "orange",
+                "value": 225
+              },
+              {
+                "color": "red",
+                "value": 300
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"date\"\nimport \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\ntoday = now()\ncurrentDay = date.monthDay(t: today, location: location)\n\ncurrentMonthStart = date.truncate(\n    t: today,\n    unit: 1mo,\n    location: location\n)\n\ncycleStart =\n    if currentDay >= 16 then\n        date.add(\n            d: 15d,\n            to: currentMonthStart,\n            location: location\n        )\n    else\n        date.add(\n            d: 15d,\n            to: date.sub(\n                d: 1mo,\n                from: currentMonthStart,\n                location: location\n            ),\n            location: location\n        )\n\ncycleEnd = date.add(\n    d: 1mo,\n    to: cycleStart,\n    location: location\n)\n\nelapsedDays =\n    int(\n        v: float(\n            v: uint(v: today) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    ) + 1\n\ncycleDays =\n    int(\n        v: float(\n            v: uint(v: cycleEnd) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    )\n\nremainingDays =\n    if cycleDays > elapsedDays then\n        cycleDays - elapsedDays\n    else\n        0\n\n\nfrom(bucket: \"home_energy\")\n  |> range(start: cycleStart, stop: cycleEnd)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> group()\n  |> sum()\n  |> map(fn: (r) => ({\n      _time: now(),\n      _field: \"Cycle-to-Date Grid Supply\",\n      _value: float(v: r._value)\n  }))"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Cycle Energy Independence",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "Calculating",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "green",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"date\"\nimport \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\ntoday = now()\ncurrentDay = date.monthDay(t: today, location: location)\n\ncurrentMonthStart = date.truncate(\n    t: today,\n    unit: 1mo,\n    location: location\n)\n\ncycleStart =\n    if currentDay >= 16 then\n        date.add(\n            d: 15d,\n            to: currentMonthStart,\n            location: location\n        )\n    else\n        date.add(\n            d: 15d,\n            to: date.sub(\n                d: 1mo,\n                from: currentMonthStart,\n                location: location\n            ),\n            location: location\n        )\n\ncycleEnd = date.add(\n    d: 1mo,\n    to: cycleStart,\n    location: location\n)\n\nelapsedDays =\n    int(\n        v: float(\n            v: uint(v: today) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    ) + 1\n\ncycleDays =\n    int(\n        v: float(\n            v: uint(v: cycleEnd) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    )\n\nremainingDays =\n    if cycleDays > elapsedDays then\n        cycleDays - elapsedDays\n    else\n        0\n\n\nconsumption = from(bucket: \"home_energy\")\n  |> range(start: cycleStart, stop: cycleEnd)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_consumption_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> group()\n  |> sum()\n  |> map(fn: (r) => ({\n      key: \"cycle\",\n      consumption: float(v: r._value)\n  }))\n\ngrid = from(bucket: \"home_energy\")\n  |> range(start: cycleStart, stop: cycleEnd)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> group()\n  |> sum()\n  |> map(fn: (r) => ({\n      key: \"cycle\",\n      grid: float(v: r._value)\n  }))\n\njoin(\n    tables: {\n        consumption: consumption,\n        grid: grid\n    },\n    on: [\"key\"]\n)\n  |> map(fn: (r) => {\n      independence =\n          if r.consumption <= 0.0 then 0.0\n          else 100.0 * (1.0 - r.grid / r.consumption)\n\n      return {\n          _time: now(),\n          _field: \"Cycle Energy Independence\",\n          _value:\n              if independence < 0.0 then 0.0\n              else if independence > 100.0 then 100.0\n              else independence\n      }\n  })"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Projected Cycle Grid Supply",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "Calculating",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 240
+              },
+              {
+                "color": "orange",
+                "value": 285
+              },
+              {
+                "color": "red",
+                "value": 300
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"date\"\nimport \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\ntoday = now()\ncurrentDay = date.monthDay(t: today, location: location)\n\ncurrentMonthStart = date.truncate(\n    t: today,\n    unit: 1mo,\n    location: location\n)\n\ncycleStart =\n    if currentDay >= 16 then\n        date.add(\n            d: 15d,\n            to: currentMonthStart,\n            location: location\n        )\n    else\n        date.add(\n            d: 15d,\n            to: date.sub(\n                d: 1mo,\n                from: currentMonthStart,\n                location: location\n            ),\n            location: location\n        )\n\ncycleEnd = date.add(\n    d: 1mo,\n    to: cycleStart,\n    location: location\n)\n\nelapsedDays =\n    int(\n        v: float(\n            v: uint(v: today) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    ) + 1\n\ncycleDays =\n    int(\n        v: float(\n            v: uint(v: cycleEnd) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    )\n\nremainingDays =\n    if cycleDays > elapsedDays then\n        cycleDays - elapsedDays\n    else\n        0\n\n\ndaily = from(bucket: \"home_energy\")\n  |> range(start: cycleStart, stop: cycleEnd)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> group()\n\ncycleTotal = daily\n  |> sum()\n  |> map(fn: (r) => ({\n      key: \"projection\",\n      cycle_total: float(v: r._value)\n  }))\n\nrecentAverage = daily\n  |> tail(n: 7)\n  |> mean()\n  |> map(fn: (r) => ({\n      key: \"projection\",\n      recent_average: float(v: r._value)\n  }))\n\njoin(\n    tables: {\n        total: cycleTotal,\n        recent: recentAverage\n    },\n    on: [\"key\"]\n)\n  |> map(fn: (r) => ({\n      _time: now(),\n      _field: \"Projected Cycle Grid Supply\",\n      _value:\n          r.cycle_total +\n          r.recent_average *\n          float(v: remainingDays)\n  }))"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "300 kWh Remaining Margin",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "Calculating",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 30
+              },
+              {
+                "color": "green",
+                "value": 60
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"date\"\nimport \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\ntoday = now()\ncurrentDay = date.monthDay(t: today, location: location)\n\ncurrentMonthStart = date.truncate(\n    t: today,\n    unit: 1mo,\n    location: location\n)\n\ncycleStart =\n    if currentDay >= 16 then\n        date.add(\n            d: 15d,\n            to: currentMonthStart,\n            location: location\n        )\n    else\n        date.add(\n            d: 15d,\n            to: date.sub(\n                d: 1mo,\n                from: currentMonthStart,\n                location: location\n            ),\n            location: location\n        )\n\ncycleEnd = date.add(\n    d: 1mo,\n    to: cycleStart,\n    location: location\n)\n\nelapsedDays =\n    int(\n        v: float(\n            v: uint(v: today) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    ) + 1\n\ncycleDays =\n    int(\n        v: float(\n            v: uint(v: cycleEnd) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    )\n\nremainingDays =\n    if cycleDays > elapsedDays then\n        cycleDays - elapsedDays\n    else\n        0\n\n\ndaily = from(bucket: \"home_energy\")\n  |> range(start: cycleStart, stop: cycleEnd)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> group()\n\ncycleTotal = daily\n  |> sum()\n  |> map(fn: (r) => ({\n      key: \"projection\",\n      cycle_total: float(v: r._value)\n  }))\n\nrecentAverage = daily\n  |> tail(n: 7)\n  |> mean()\n  |> map(fn: (r) => ({\n      key: \"projection\",\n      recent_average: float(v: r._value)\n  }))\n\njoin(\n    tables: {\n        total: cycleTotal,\n        recent: recentAverage\n    },\n    on: [\"key\"]\n)\n  |> map(fn: (r) => ({\n      _time: now(),\n      _field: \"Projected Cycle Grid Supply\",\n      _value:\n          r.cycle_total +\n          r.recent_average *\n          float(v: remainingDays)\n  }))\n  |> map(fn: (r) => ({\n      r with\n      _field: \"300 kWh Remaining Margin\",\n      _value: 300.0 - r._value\n  }))"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Projected Cycle Energy Independence",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "Calculating",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "green",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "value",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"date\"\nimport \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\ntoday = now()\ncurrentDay = date.monthDay(t: today, location: location)\n\ncurrentMonthStart = date.truncate(\n    t: today,\n    unit: 1mo,\n    location: location\n)\n\ncycleStart =\n    if currentDay >= 16 then\n        date.add(\n            d: 15d,\n            to: currentMonthStart,\n            location: location\n        )\n    else\n        date.add(\n            d: 15d,\n            to: date.sub(\n                d: 1mo,\n                from: currentMonthStart,\n                location: location\n            ),\n            location: location\n        )\n\ncycleEnd = date.add(\n    d: 1mo,\n    to: cycleStart,\n    location: location\n)\n\nelapsedDays =\n    int(\n        v: float(\n            v: uint(v: today) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    ) + 1\n\ncycleDays =\n    int(\n        v: float(\n            v: uint(v: cycleEnd) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    )\n\nremainingDays =\n    if cycleDays > elapsedDays then\n        cycleDays - elapsedDays\n    else\n        0\n\n\ndaily = from(bucket: \"home_energy\")\n  |> range(start: cycleStart, stop: cycleEnd)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      contains(\n        value: r._field,\n        set: [\n          \"daily_consumption_kwh\",\n          \"daily_grid_import_kwh\"\n        ]\n      )\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> pivot(\n      rowKey: [\"_time\"],\n      columnKey: [\"_field\"],\n      valueColumn: \"_value\"\n  )\n  |> group()\n\nconsumptionTotal = daily\n  |> keep(columns: [\"_time\", \"daily_consumption_kwh\"])\n  |> rename(columns: {daily_consumption_kwh: \"_value\"})\n  |> sum()\n  |> map(fn: (r) => ({\n      key: \"projection\",\n      total: float(v: r._value)\n  }))\n\ngridTotal = daily\n  |> keep(columns: [\"_time\", \"daily_grid_import_kwh\"])\n  |> rename(columns: {daily_grid_import_kwh: \"_value\"})\n  |> sum()\n  |> map(fn: (r) => ({\n      key: \"projection\",\n      total: float(v: r._value)\n  }))\n\nrecentConsumption = daily\n  |> keep(columns: [\"_time\", \"daily_consumption_kwh\"])\n  |> rename(columns: {daily_consumption_kwh: \"_value\"})\n  |> tail(n: 7)\n  |> mean()\n  |> map(fn: (r) => ({\n      key: \"projection\",\n      average: float(v: r._value)\n  }))\n\nrecentGrid = daily\n  |> keep(columns: [\"_time\", \"daily_grid_import_kwh\"])\n  |> rename(columns: {daily_grid_import_kwh: \"_value\"})\n  |> tail(n: 7)\n  |> mean()\n  |> map(fn: (r) => ({\n      key: \"projection\",\n      average: float(v: r._value)\n  }))\n\nprojectedConsumption = join(\n    tables: {\n        total: consumptionTotal,\n        recent: recentConsumption\n    },\n    on: [\"key\"]\n)\n  |> map(fn: (r) => ({\n      key: \"projection\",\n      projected_consumption:\n          r.total +\n          r.average *\n          float(v: remainingDays)\n  }))\n\nprojectedGrid = join(\n    tables: {\n        total: gridTotal,\n        recent: recentGrid\n    },\n    on: [\"key\"]\n)\n  |> map(fn: (r) => ({\n      key: \"projection\",\n      projected_grid:\n          r.total +\n          r.average *\n          float(v: remainingDays)\n  }))\n\njoin(\n    tables: {\n        consumption: projectedConsumption,\n        grid: projectedGrid\n    },\n    on: [\"key\"]\n)\n  |> map(fn: (r) => {\n      independence =\n          if r.projected <= 0.0 then 0.0\n          else\n            100.0 *\n            (\n              1.0 -\n              r.projected_grid /\n              r.projected_consumption\n            )\n\n      return {\n          _time: now(),\n          _field: \"Projected Cycle Energy Independence\",\n          _value:\n              if independence < 0.0 then 0.0\n              else if independence > 100.0 then 100.0\n              else independence\n      }\n  })"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Daily Energy Independence — Last 7 Days",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 8,
+        "w": 16,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 1,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent",
+          "min": 50,
+          "max": 95
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\nconsumption = from(bucket: \"home_energy\")\n  |> range(start: -8d)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_consumption_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"consumption\"})\n\ngrid = from(bucket: \"home_energy\")\n  |> range(start: -8d)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> keep(columns: [\"_time\", \"_value\"])\n  |> rename(columns: {_value: \"grid\"})\n\njoin(\n    tables: {\n        consumption: consumption,\n        grid: grid\n    },\n    on: [\"_time\"]\n)\n  |> map(fn: (r) => {\n      independence =\n          if r.consumption <= 0.0 then 0.0\n          else 100.0 * (1.0 - r.grid / r.consumption)\n\n      return {\n          _time: r._time,\n          _field: \"Energy Independence\",\n          _value:\n              if independence < 0.0 then 0.0\n              else if independence > 100.0 then 100.0\n              else independence\n      }\n  })\n  |> tail(n: 7)\n  |> sort(columns: [\"_time\"])"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Daily Grid Supply — Last 7 Days",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 85,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 2,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 7
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Under 10 kWh"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "10 kWh or More"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "legendFormat": "Under 10 kWh",
+          "query": "import \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\nfrom(bucket: \"home_energy\")\n  |> range(start: -8d)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> group()\n  |> tail(n: 7)\n  |> sort(columns: [\"_time\"])\n\n  |> filter(fn: (r) => float(v: r._value) < 10.0)\n  |> map(fn: (r) => ({\n      _time: r._time,\n      _value: float(v: r._value)\n  }))\n"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "10 kWh or More",
+          "query": "import \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\nfrom(bucket: \"home_energy\")\n  |> range(start: -8d)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> group()\n  |> tail(n: 7)\n  |> sort(columns: [\"_time\"])\n\n  |> filter(fn: (r) => float(v: r._value) >= 10.0)\n  |> map(fn: (r) => ({\n      _time: r._time,\n      _value: float(v: r._value)\n  }))\n"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Daily Household Consumption — Last 7 Days",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 2,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "import \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\nfrom(bucket: \"home_energy\")\n  |> range(start: -8d)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_consumption_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> map(fn: (r) => ({\n      r with\n      _field: \"Household Consumption\"\n  }))\n  |> tail(n: 7)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Household Energy Sources — Last 7 Days",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 2,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "import \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\nfrom(bucket: \"home_energy\")\n  |> range(start: -8d)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      contains(\n        value: r._field,\n        set: [\n          \"daily_consumption_kwh\",\n          \"daily_battery_discharge_kwh\",\n          \"daily_grid_import_kwh\"\n        ]\n      )\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> pivot(\n      rowKey: [\"_time\"],\n      columnKey: [\"_field\"],\n      valueColumn: \"_value\"\n  )\n  |> map(fn: (r) => ({\n      _time: r._time,\n      \"PV Direct\":\n        if (\n          r.daily_consumption_kwh -\n          r.daily_grid_import_kwh -\n          r.daily_battery_discharge_kwh\n        ) > 0.0 then\n          r.daily_consumption_kwh -\n          r.daily_grid_import_kwh -\n          r.daily_battery_discharge_kwh\n        else 0.0,\n      \"Battery Supply\": r.daily_battery_discharge_kwh,\n      \"Grid Supply\": r.daily_grid_import_kwh\n  }))\n  |> keep(columns: [\n      \"_time\",\n      \"PV Direct\",\n      \"Battery Supply\",\n      \"Grid Supply\"\n  ])\n  |> tail(n: 7)\n  |> sort(columns: [\"_time\"])",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Cumulative Grid Supply — Current Cycle",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 1,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "kwatth"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"date\"\nimport \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\ntoday = now()\ncurrentDay = date.monthDay(t: today, location: location)\n\ncurrentMonthStart = date.truncate(\n    t: today,\n    unit: 1mo,\n    location: location\n)\n\ncycleStart =\n    if currentDay >= 16 then\n        date.add(\n            d: 15d,\n            to: currentMonthStart,\n            location: location\n        )\n    else\n        date.add(\n            d: 15d,\n            to: date.sub(\n                d: 1mo,\n                from: currentMonthStart,\n                location: location\n            ),\n            location: location\n        )\n\ncycleEnd = date.add(\n    d: 1mo,\n    to: cycleStart,\n    location: location\n)\n\nelapsedDays =\n    int(\n        v: float(\n            v: uint(v: today) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    ) + 1\n\ncycleDays =\n    int(\n        v: float(\n            v: uint(v: cycleEnd) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    )\n\nremainingDays =\n    if cycleDays > elapsedDays then\n        cycleDays - elapsedDays\n    else\n        0\n\n\nactual = from(bucket: \"home_energy\")\n  |> range(start: cycleStart, stop: cycleEnd)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      r._field == \"daily_grid_import_kwh\"\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> group()\n  |> cumulativeSum()\n  |> map(fn: (r) => ({\n      r with\n      _field: \"Cumulative Grid Supply\"\n  }))\n\ntarget = actual\n  |> map(fn: (r) => ({\n      r with\n      _field: \"300 kWh Target\",\n      _value: 300.0\n  }))\n\nunion(tables: [actual, target])\n  |> sort(columns: [\"_time\"])"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Running Cycle Energy Independence",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 1,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "percent",
+          "min": 50,
+          "max": 95
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "import \"date\"\nimport \"timezone\"\n\noption location = timezone.location(name: \"Asia/Manila\")\n\ntoday = now()\ncurrentDay = date.monthDay(t: today, location: location)\n\ncurrentMonthStart = date.truncate(\n    t: today,\n    unit: 1mo,\n    location: location\n)\n\ncycleStart =\n    if currentDay >= 16 then\n        date.add(\n            d: 15d,\n            to: currentMonthStart,\n            location: location\n        )\n    else\n        date.add(\n            d: 15d,\n            to: date.sub(\n                d: 1mo,\n                from: currentMonthStart,\n                location: location\n            ),\n            location: location\n        )\n\ncycleEnd = date.add(\n    d: 1mo,\n    to: cycleStart,\n    location: location\n)\n\nelapsedDays =\n    int(\n        v: float(\n            v: uint(v: today) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    ) + 1\n\ncycleDays =\n    int(\n        v: float(\n            v: uint(v: cycleEnd) - uint(v: cycleStart)\n        ) / 86400000000000.0\n    )\n\nremainingDays =\n    if cycleDays > elapsedDays then\n        cycleDays - elapsedDays\n    else\n        0\n\n\nfrom(bucket: \"home_energy\")\n  |> range(start: cycleStart, stop: cycleEnd)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      contains(\n        value: r._field,\n        set: [\n          \"daily_consumption_kwh\",\n          \"daily_grid_import_kwh\"\n        ]\n      )\n  )\n  |> aggregateWindow(\n      every: 1d,\n      fn: last,\n      createEmpty: false,\n      timeSrc: \"_start\"\n  )\n  |> pivot(\n      rowKey: [\"_time\"],\n      columnKey: [\"_field\"],\n      valueColumn: \"_value\"\n  )\n  |> cumulativeSum(\n      columns: [\n        \"daily_consumption_kwh\",\n        \"daily_grid_import_kwh\"\n      ]\n  )\n  |> map(fn: (r) => {\n      independence =\n          if r.daily_consumption_kwh <= 0.0 then 0.0\n          else\n            100.0 *\n            (\n              1.0 -\n              r.daily_grid_import_kwh /\n              r.daily_consumption_kwh\n            )\n\n      return {\n          _time: r._time,\n          _field: \"Cycle Energy Independence\",\n          _value:\n              if independence < 0.0 then 0.0\n              else if independence > 100.0 then 100.0\n              else independence\n      }\n  })\n  |> sort(columns: [\"_time\"])"
+        }
+      ]
+    }
+  ],
+  "refresh": "5m",
+  "schemaVersion": 41,
+  "tags": [
+    "analytics",
+    "grid",
+    "home-energy",
+    "household",
+    "provisioned",
+    "usage"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-31d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Home Energy — Household Usage",
+  "uid": "home-household-usage",
+  "version": 1,
+  "weekStart": "monday"
+}

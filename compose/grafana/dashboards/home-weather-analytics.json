@@ -71,7 +71,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "suffix: W/m²"
+                "value": "suffix: W/m\u00b2"
               },
               {
                 "id": "custom.axisPlacement",
@@ -126,7 +126,7 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "dark-red",
                 "value": null
               }
             ]
@@ -137,88 +137,116 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "Clear"
+                  "text": "Clear",
+                  "color": "green"
                 },
                 "1": {
-                  "text": "Mainly clear"
+                  "text": "Mainly clear",
+                  "color": "green"
                 },
                 "2": {
-                  "text": "Partly cloudy"
+                  "text": "Partly cloudy",
+                  "color": "light-green"
                 },
                 "3": {
-                  "text": "Overcast"
+                  "text": "Overcast",
+                  "color": "yellow"
                 },
                 "45": {
-                  "text": "Fog"
+                  "text": "Fog",
+                  "color": "yellow"
                 },
                 "48": {
-                  "text": "Rime fog"
+                  "text": "Rime fog",
+                  "color": "yellow"
                 },
                 "51": {
-                  "text": "Light drizzle"
+                  "text": "Light drizzle",
+                  "color": "orange"
                 },
                 "53": {
-                  "text": "Drizzle"
+                  "text": "Drizzle",
+                  "color": "orange"
                 },
                 "55": {
-                  "text": "Heavy drizzle"
+                  "text": "Heavy drizzle",
+                  "color": "dark-orange"
                 },
                 "56": {
-                  "text": "Freezing drizzle"
+                  "text": "Freezing drizzle",
+                  "color": "orange"
                 },
                 "57": {
-                  "text": "Heavy freezing drizzle"
+                  "text": "Heavy freezing drizzle",
+                  "color": "dark-orange"
                 },
                 "61": {
-                  "text": "Light rain"
+                  "text": "Light rain",
+                  "color": "orange"
                 },
                 "63": {
-                  "text": "Rain"
+                  "text": "Rain",
+                  "color": "dark-orange"
                 },
                 "65": {
-                  "text": "Heavy rain"
+                  "text": "Heavy rain",
+                  "color": "red"
                 },
                 "66": {
-                  "text": "Freezing rain"
+                  "text": "Freezing rain",
+                  "color": "dark-orange"
                 },
                 "67": {
-                  "text": "Heavy freezing rain"
+                  "text": "Heavy freezing rain",
+                  "color": "red"
                 },
                 "71": {
-                  "text": "Light snow"
+                  "text": "Light snow",
+                  "color": "yellow"
                 },
                 "73": {
-                  "text": "Snow"
+                  "text": "Snow",
+                  "color": "orange"
                 },
                 "75": {
-                  "text": "Heavy snow"
+                  "text": "Heavy snow",
+                  "color": "red"
                 },
                 "77": {
-                  "text": "Snow grains"
+                  "text": "Snow grains",
+                  "color": "orange"
                 },
                 "80": {
-                  "text": "Light showers"
+                  "text": "Light showers",
+                  "color": "orange"
                 },
                 "81": {
-                  "text": "Rain showers"
+                  "text": "Rain showers",
+                  "color": "dark-orange"
                 },
                 "82": {
-                  "text": "Heavy showers"
+                  "text": "Heavy showers",
+                  "color": "red"
                 },
                 "85": {
-                  "text": "Light snow showers"
+                  "text": "Light snow showers",
+                  "color": "orange"
                 },
                 "86": {
-                  "text": "Heavy snow showers"
+                  "text": "Heavy snow showers",
+                  "color": "red"
                 },
                 "95": {
-                  "text": "Thunderstorm"
+                  "text": "Thunderstorm",
+                  "color": "red"
                 },
                 "96": {
-                  "text": "Thunderstorm and hail"
+                  "text": "Thunderstorm and hail",
+                  "color": "dark-red"
                 },
                 "99": {
-                  "text": "Severe thunderstorm"
+                  "text": "Severe thunderstorm",
+                  "color": "dark-red"
                 }
               }
             }
@@ -256,7 +284,8 @@
         }
       ],
       "title": "Current Conditions",
-      "type": "stat"
+      "type": "stat",
+      "description": "Current Open-Meteo weather condition. Green indicates clear weather; colors progress through yellow and orange toward red as rain and storm severity increase."
     },
     {
       "datasource": {
@@ -1107,6 +1136,6 @@
   "timezone": "browser",
   "title": "Home Weather Analytics",
   "uid": "home-weather-analytics",
-  "version": 3,
+  "version": 4,
   "weekStart": "monday"
 }

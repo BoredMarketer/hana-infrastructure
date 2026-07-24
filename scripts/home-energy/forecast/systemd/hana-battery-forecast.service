@@ -9,6 +9,8 @@ Type=oneshot
 ExecStart=/usr/bin/python3 /srv/scripts/home-energy/forecast/battery-forecast.py
 User=root
 Group=root
+StateDirectory=hana-battery-forecast
+StateDirectoryMode=0750
 
 NoNewPrivileges=true
 PrivateTmp=true

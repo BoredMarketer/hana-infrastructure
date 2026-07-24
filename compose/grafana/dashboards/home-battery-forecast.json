@@ -79,7 +79,7 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"current_soc_pct\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v2\" and\n      r._field == \"current_soc_pct\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
           "refId": "A"
         }
       ],
@@ -91,7 +91,7 @@
         "type": "influxdb",
         "uid": "home-energy-influxdb"
       },
-      "description": "Mode inferred from average signed battery power during the previous hour.",
+      "description": "Current battery direction based on the previous hour of average battery power.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -101,20 +101,17 @@
             {
               "type": "value",
               "options": {
-                "charging": {
-                  "color": "green",
-                  "index": 0,
-                  "text": "Charging"
+                "-1": {
+                  "text": "Charging",
+                  "color": "green"
                 },
-                "discharging": {
-                  "color": "orange",
-                  "index": 1,
-                  "text": "Discharging"
+                "0": {
+                  "text": "Idle",
+                  "color": "blue"
                 },
-                "idle": {
-                  "color": "blue",
-                  "index": 2,
-                  "text": "Idle"
+                "1": {
+                  "text": "Discharging",
+                  "color": "orange"
                 }
               }
             }
@@ -127,7 +124,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -141,7 +139,7 @@
       "options": {
         "colorMode": "background",
         "graphMode": "none",
-        "justifyMode": "auto",
+        "justifyMode": "center",
         "orientation": "auto",
         "reduceOptions": {
           "calcs": [
@@ -150,14 +148,14 @@
           "fields": "",
           "values": false
         },
-        "textMode": "auto",
+        "textMode": "value",
         "wideLayout": true
       },
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"operating_mode\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
-          "refId": "A"
+          "refId": "A",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      r._field == \"avg_battery_power_w_1h\"\n  )\n  |> group()\n  |> last()\n  |> map(fn: (r) => ({\n      r with\n      _value:\n          if r._value > 25.0 then 1.0\n          else if r._value < -25.0 then -1.0\n          else 0.0\n  }))"
         }
       ],
       "title": "Operating Mode",
@@ -168,7 +166,7 @@
         "type": "influxdb",
         "uid": "home-energy-influxdb"
       },
-      "description": "Combined historical-load and PV-calibration confidence. Low values are expected during the first week.",
+      "description": "Historical data and PV calibration coverage. This measures model maturity, not observed forecast accuracy.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -221,11 +219,11 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"fill_confidence_pct\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      r._field == \"learning_coverage_pct\"\n  )\n  |> group()\n  |> last()",
           "refId": "A"
         }
       ],
-      "title": "Forecast Confidence",
+      "title": "Learning Coverage",
       "type": "stat"
     },
     {
@@ -286,7 +284,7 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"load_history_days\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v2\" and\n      r._field == \"load_history_days\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
           "refId": "A"
         }
       ],
@@ -351,7 +349,7 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"completed_load_regimes\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v2\" and\n      r._field == \"completed_load_regimes\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
           "refId": "A"
         }
       ],
@@ -416,11 +414,267 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"calibration_samples\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v2\" and\n      r._field == \"calibration_samples\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
           "refId": "A"
         }
       ],
       "title": "PV Calibration Samples",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "description": "Share of validated discharge-cycle forecasts that reached 30% within 30 minutes of the frozen prediction.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 8
+      },
+      "id": 11,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      r._field == \"forecast_confidence_pct\"\n  )\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Forecast Confidence",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "description": "Mean absolute difference between the frozen prediction and the actual first 30% crossing.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 30
+              },
+              {
+                "color": "orange",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 120
+              }
+            ]
+          },
+          "unit": "suffix: min"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 8
+      },
+      "id": 12,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v2\" and\n      r._field == \"forecast_mean_absolute_error_minutes_7d\"\n  )\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Average Error — 7 Days",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "description": "Positive means predictions are typically too late; negative means predictions are typically too early.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "time:MMM D, h:mm A",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 8
+      },
+      "id": 13,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      r._field == \"time_to_30_conservative_unix_s\"\n  )\n  |> group()\n  |> last()\n  |> map(fn: (r) => ({\n      r with\n      _value: float(v: r._value) * 1000.0\n  }))"
+        }
+      ],
+      "title": "Earliest Likely 30%",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "description": "Number of completed overnight discharge cycles scored during the previous seven days.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "unit": "time:MMM D, h:mm A",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 8
+      },
+      "id": 14,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
+      },
+      "pluginVersion": "13.1.0",
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      r._field == \"time_to_30_optimistic_unix_s\"\n  )\n  |> group()\n  |> last()\n  |> map(fn: (r) => ({\n      r with\n      _value: float(v: r._value) * 1000.0\n  }))"
+        }
+      ],
+      "title": "Latest Likely 30%",
       "type": "stat"
     },
     {
@@ -456,7 +710,8 @@
               }
             ]
           },
-          "unit": "h"
+          "unit": "h",
+          "decimals": 2
         },
         "overrides": []
       },
@@ -464,7 +719,7 @@
         "h": 4,
         "w": 12,
         "x": 0,
-        "y": 8
+        "y": 12
       },
       "id": 7,
       "options": {
@@ -485,11 +740,11 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"hours_to_30_policy\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      r._field == \"hours_to_30_expected\"\n  )\n  |> group()\n  |> last()",
           "refId": "A"
         }
       ],
-      "title": "Policy Time to 30%",
+      "title": "Expected Time to 30%",
       "type": "stat"
     },
     {
@@ -513,7 +768,8 @@
               }
             ]
           },
-          "unit": "dateTimeAsLocal"
+          "unit": "time:MMM D, h:mm A",
+          "decimals": 0
         },
         "overrides": []
       },
@@ -521,14 +777,14 @@
         "h": 4,
         "w": 12,
         "x": 12,
-        "y": 8
+        "y": 12
       },
       "id": 8,
       "options": {
         "colorMode": "background",
         "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
+        "justifyMode": "center",
+        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -536,17 +792,20 @@
           "fields": "",
           "values": false
         },
-        "textMode": "auto",
-        "wideLayout": true
+        "textMode": "value",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
       },
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"time_to_30_policy_unix_s\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: float(v: r._value) * 1000.0}))",
-          "refId": "A"
+          "refId": "A",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      r._field == \"time_to_30_expected_unix_s\"\n  )\n  |> group()\n  |> last()\n  |> map(fn: (r) => ({\n      r with\n      _value: float(v: r._value) * 1000.0\n  }))"
         }
       ],
-      "title": "Policy 30% At",
+      "title": "Expected 30% At",
       "type": "stat"
     },
     {
@@ -582,7 +841,9 @@
               }
             ]
           },
-          "unit": "h"
+          "unit": "h",
+          "decimals": 2,
+          "noValue": "Not expected"
         },
         "overrides": []
       },
@@ -590,7 +851,7 @@
         "h": 4,
         "w": 12,
         "x": 0,
-        "y": 12
+        "y": 16
       },
       "id": 9,
       "options": {
@@ -611,8 +872,8 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"hours_to_full_irradiance\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: r._value}))",
-          "refId": "A"
+          "refId": "A",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      r._field == \"hours_to_full_irradiance\"\n  )\n  |> group()\n  |> last()"
         }
       ],
       "title": "PV-only Time to Full",
@@ -639,7 +900,9 @@
               }
             ]
           },
-          "unit": "dateTimeAsLocal"
+          "unit": "time:MMM D, h:mm A",
+          "decimals": 0,
+          "noValue": "Not expected"
         },
         "overrides": []
       },
@@ -647,14 +910,14 @@
         "h": 4,
         "w": 12,
         "x": 12,
-        "y": 12
+        "y": 16
       },
       "id": 10,
       "options": {
         "colorMode": "background",
         "graphMode": "none",
-        "justifyMode": "auto",
-        "orientation": "auto",
+        "justifyMode": "center",
+        "orientation": "horizontal",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -662,14 +925,17 @@
           "fields": "",
           "values": false
         },
-        "textMode": "auto",
-        "wideLayout": true
+        "textMode": "value",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 36
+        }
       },
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"time_to_full_irradiance_unix_s\"\n  )\n  |> last()\n  |> map(fn: (r) => ({r with _value: float(v: r._value) * 1000.0}))",
-          "refId": "A"
+          "refId": "A",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: -2h)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      r._field == \"time_to_full_irradiance_unix_s\"\n  )\n  |> group()\n  |> last()\n  |> map(fn: (r) => ({\n      r with\n      _value: float(v: r._value) * 1000.0\n  }))"
         }
       ],
       "title": "PV-only Full At",
@@ -723,7 +989,7 @@
         "h": 9,
         "w": 12,
         "x": 0,
-        "y": 16
+        "y": 20
       },
       "id": 20,
       "options": {
@@ -799,7 +1065,7 @@
         "h": 9,
         "w": 12,
         "x": 12,
-        "y": 16
+        "y": 20
       },
       "id": 21,
       "options": {
@@ -820,11 +1086,11 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      contains(value: r._field, set: [\n        \"hours_to_30_pct\",\n        \"hours_to_30_policy\",\n        \"hours_to_full_irradiance\"\n      ])\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({\n      r with\n      _field:\n        if r._field == \"hours_to_30_pct\" then \"Raw Time to 30%\"\n        else if r._field == \"hours_to_30_policy\" then \"Policy Time to 30%\"\n        else \"PV-only Time to Full\"\n  }))",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      contains(value: r._field, set: [\n        \"hours_to_30_expected\",\n        \"hours_to_30_conservative\",\n        \"hours_to_30_optimistic\"\n      ])\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({\n      r with\n      _field:\n        if r._field == \"hours_to_30_expected\" then \"Expected\"\n        else if r._field == \"hours_to_30_conservative\" then \"Conservative\"\n        else \"Optimistic\"\n  }))",
           "refId": "A"
         }
       ],
-      "title": "Forecast Time Remaining",
+      "title": "Forecast Reserve Range",
       "type": "timeseries"
     },
     {
@@ -832,7 +1098,7 @@
         "type": "influxdb",
         "uid": "home-energy-influxdb"
       },
-      "description": "Confidence should increase as complete load regimes and PV calibration samples accumulate.",
+      "description": "Historical-data and PV-calibration coverage over time. This is separate from measured forecast accuracy.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -875,7 +1141,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 25
+        "y": 29
       },
       "id": 22,
       "options": {
@@ -896,11 +1162,11 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r._field == \"fill_confidence_pct\"\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({r with _field: \"Forecast Confidence\"}))",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v3\" and\n      contains(value: r._field, set: [\"learning_coverage_pct\", \"forecast_confidence_pct\"])\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({r with _field: if r._field == \"learning_coverage_pct\" then \"Learning Coverage\" else \"Forecast Confidence\"}))",
           "refId": "A"
         }
       ],
-      "title": "Forecast Confidence History",
+      "title": "Learning and Confidence History",
       "type": "timeseries"
     },
     {
@@ -951,7 +1217,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 25
+        "y": 29
       },
       "id": 23,
       "options": {
@@ -972,7 +1238,7 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      contains(value: r._field, set: [\n        \"load_history_days\",\n        \"completed_load_regimes\",\n        \"calibration_samples\",\n        \"irradiance_forecast_hours\"\n      ])\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({\n      r with\n      _field:\n        if r._field == \"load_history_days\" then \"History Days\"\n        else if r._field == \"completed_load_regimes\" then \"Completed Regimes\"\n        else if r._field == \"calibration_samples\" then \"PV Calibration Samples\"\n        else \"Irradiance Forecast Hours\"\n  }))",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"battery_forecast\" and\n      r.model == \"v2\" and\n      contains(value: r._field, set: [\n        \"load_history_days\",\n        \"completed_load_regimes\",\n        \"calibration_samples\",\n        \"irradiance_forecast_hours\"\n      ])\n  )\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({\n      r with\n      _field:\n        if r._field == \"load_history_days\" then \"History Days\"\n        else if r._field == \"completed_load_regimes\" then \"Completed Regimes\"\n        else if r._field == \"calibration_samples\" then \"PV Calibration Samples\"\n        else \"Irradiance Forecast Hours\"\n  }))",
           "refId": "A"
         }
       ],
@@ -1000,6 +1266,6 @@
   "timezone": "browser",
   "title": "Home Battery Forecast",
   "uid": "home-battery-forecast",
-  "version": 2,
+  "version": 4,
   "weekStart": "monday"
 }

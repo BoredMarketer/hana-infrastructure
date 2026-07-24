@@ -99,3 +99,37 @@ The service is a hardened root-owned oneshot unit. The timer runs it every
 The calculator has been syntax checked, dry-run tested, manually written to
 InfluxDB, executed successfully through systemd, and automatically triggered by
 its enabled timer.
+
+## Forecast Validation
+
+Forecast validation is implemented separately from the forecasting algorithm.
+
+When an evening discharge cycle begins, the first valid policy-aware prediction
+for reaching the normal 30 percent reserve is frozen. The forecast is scored
+when SOC first crosses 30.5 percent or lower.
+
+One validation result is stored per completed discharge cycle under the
+`battery_forecast_validation` measurement.
+
+The rolling seven-day metrics written to `battery_forecast` are:
+
+- `forecast_accuracy_pct_7d`
+- `forecast_mean_absolute_error_minutes_7d`
+- `forecast_bias_minutes_7d`
+- `forecast_validation_samples_7d`
+
+Positive forecast bias means the model generally predicts the reserve later
+than it actually occurs. Negative bias means it predicts the reserve earlier.
+
+The original `fill_confidence_pct` field remains available but is presented as
+Learning Progress because it measures historical coverage and calibration, not
+observed forecast accuracy.
+
+Validation state is stored in:
+
+`/var/lib/hana-battery-forecast/validation-state.json`
+
+
+## Energy Prediction v3
+
+Installed 2026-07-23. Version 3 adds expected, conservative, and optimistic reserve forecasts; hourly SOC trajectories; separate learning coverage and forecast confidence; continuous validation; and a pre-6 PM stability gate. Existing model=v2 summary points continue to be written for compatibility while model=v3 is validated. The public publisher consumes the v3 expected range and does not calculate forecasts independently.
