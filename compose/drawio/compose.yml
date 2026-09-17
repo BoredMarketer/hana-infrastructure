@@ -1,0 +1,25 @@
+services:
+  drawio:
+    image: jgraph/drawio:latest
+    container_name: drawio
+
+    restart: unless-stopped
+
+    ports:
+      - "8095:8080"
+
+    environment:
+      TZ: Asia/Manila
+
+    volumes:
+      - /srv/data/drawio:/var/lib/drawio
+
+    networks:
+      - homelab
+
+    labels:
+      diun.enable: "true"
+
+networks:
+  homelab:
+    external: true

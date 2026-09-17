@@ -1,0 +1,22 @@
+services:
+  excalidraw:
+    image: excalidraw/excalidraw:latest
+    container_name: excalidraw
+
+    restart: unless-stopped
+
+    ports:
+      - "8094:80"
+
+    environment:
+      TZ: Asia/Manila
+
+    networks:
+      - homelab
+
+    labels:
+      diun.enable: "true"
+
+networks:
+  homelab:
+    external: true
