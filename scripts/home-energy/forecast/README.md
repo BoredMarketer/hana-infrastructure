@@ -133,3 +133,9 @@ Validation state is stored in:
 ## Energy Prediction v3
 
 Installed 2026-07-23. Version 3 adds expected, conservative, and optimistic reserve forecasts; hourly SOC trajectories; separate learning coverage and forecast confidence; continuous validation; and a pre-6 PM stability gate. Existing model=v2 summary points continue to be written for compatibility while model=v3 is validated. The public publisher consumes the v3 expected range and does not calculate forecasts independently.
+
+## Version 4 household-load model
+
+Installed 2026-08-04.
+
+Version 4 changes the household-demand and SOC forecast from hourly to 15-minute resolution. It learns the median load for each weekday and 15-minute local-time slot, blends sparse weekday samples with the same slot across all days, falls back to regime medians when needed, and adjusts the near-term historical curve using the previous hour's observed load. That current-day adjustment decays over eight hours. Existing measurement names and the v3 model tag remain compatible with current dashboards and publishers; `forecast_schema_version` is now 4.

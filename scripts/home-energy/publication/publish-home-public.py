@@ -250,13 +250,17 @@ def build_public_fields(
     data_complete = parse_bool(energy["data_complete"][1])
     battery_power_w = parse_number(energy["battery_power_w"][1])
 
-    forecast = latest_fields(
-        token,
-        "battery_forecast",
-        FORECAST_FIELDS,
-        extra_filter='and r.site == "hana"',
-        lookback="-2h",
-    )
+    try:
+        forecast = latest_fields(
+            token,
+            "battery_forecast",
+            FORECAST_FIELDS,
+            extra_filter='and r.site == "hana"',
+            lookback="-2h",
+        )
+    except Exception as exc:
+        print(f"WARNING: Forecast unavailable: {exc}")
+        forecast = None
 
     energy_fields = {
         "pv_power_w": parse_number(energy["pv_power_w"][1]),
@@ -270,12 +274,30 @@ def build_public_fields(
         "system_healthy": (
             data_complete and telemetry_age_s <= FRESH_AFTER_SECONDS
         ),
-        "battery_reserve_time_unix_s": int(parse_number(forecast["time_to_30_expected_unix_s"][1])),
-        "battery_reserve_earliest_unix_s": int(parse_number(forecast["time_to_30_conservative_unix_s"][1])),
-        "battery_reserve_latest_unix_s": int(parse_number(forecast["time_to_30_optimistic_unix_s"][1])),
-        "forecast_confidence_pct": parse_number(forecast["forecast_confidence_pct"][1]),
-        "forecast_confidence_label": forecast["forecast_confidence_label"][1],
-        "learning_coverage_pct": parse_number(forecast["learning_coverage_pct"][1]),
+        "battery_reserve_time_unix_s": (
+            int(parse_number(forecast["time_to_30_expected_unix_s"][1]))
+            if forecast else 0
+        ),
+        "battery_reserve_earliest_unix_s": (
+            int(parse_number(forecast["time_to_30_conservative_unix_s"][1]))
+            if forecast else 0
+        ),
+        "battery_reserve_latest_unix_s": (
+            int(parse_number(forecast["time_to_30_optimistic_unix_s"][1]))
+            if forecast else 0
+        ),
+        "forecast_confidence_pct": (
+            parse_number(forecast["forecast_confidence_pct"][1])
+            if forecast else 0.0
+        ),
+        "forecast_confidence_label": (
+            forecast["forecast_confidence_label"][1]
+            if forecast else "Unavailable"
+        ),
+        "learning_coverage_pct": (
+            parse_number(forecast["learning_coverage_pct"][1])
+            if forecast else 0.0
+        ),
     }
 
     current_weather = latest_fields(

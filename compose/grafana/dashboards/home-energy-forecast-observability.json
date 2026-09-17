@@ -1,0 +1,434 @@
+{
+  "uid": "hana-forecast-observability",
+  "title": "Home Energy Forecast Observability",
+  "tags": [
+    "home-energy",
+    "forecast",
+    "observability"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 2,
+  "refresh": "5m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Yesterday \u2014 Household Load: Actual vs Forecast",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nimport \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Asia/Manila\")\nstop = date.truncate(t: now(), unit: 1d)\nstart = date.sub(d: 1d, from: stop)\nfrom(bucket: \"home_energy\")\n  |> range(start: start, stop: stop)\n  |> filter(fn: (r) => r._measurement == \"home_energy\" and r._field == \"load_power_w\")\n  |> aggregateWindow(every: 15m, fn: mean, createEmpty: false)\n  |> set(key: \"_field\", value: \"Actual load\")\n",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nimport \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Asia/Manila\")\nstop = date.truncate(t: now(), unit: 1d)\nstart = date.sub(d: 1d, from: stop)\nfrom(bucket: \"home_energy\")\n  |> range(start: start, stop: stop)\n  |> filter(fn: (r) => r._measurement == \"battery_forecast_curve\" and r.model == \"v4\" and r._field == \"expected_load_w\")\n  |> aggregateWindow(every: 15m, fn: last, createEmpty: false)\n  |> set(key: \"_field\", value: \"Forecast load\")\n",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Yesterday \u2014 Battery SOC: Actual vs Forecast",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nimport \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Asia/Manila\")\nstop = date.truncate(t: now(), unit: 1d)\nstart = date.sub(d: 1d, from: stop)\nfrom(bucket: \"home_energy\")\n  |> range(start: start, stop: stop)\n  |> filter(fn: (r) => r._measurement == \"home_energy\" and r._field == \"battery_soc_pct\")\n  |> aggregateWindow(every: 15m, fn: mean, createEmpty: false)\n  |> set(key: \"_field\", value: \"Actual SOC\")\n",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nimport \"date\"\nimport \"timezone\"\noption location = timezone.location(name: \"Asia/Manila\")\nstop = date.truncate(t: now(), unit: 1d)\nstart = date.sub(d: 1d, from: stop)\nfrom(bucket: \"home_energy\")\n  |> range(start: start, stop: stop)\n  |> filter(fn: (r) => r._measurement == \"battery_forecast_curve\" and r.model == \"v4\" and r._field == \"expected_soc_pct\")\n  |> aggregateWindow(every: 15m, fn: last, createEmpty: false)\n  |> set(key: \"_field\", value: \"Forecast SOC\")\n",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "This Week \u2014 Household Load: Actual vs Forecast",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nfrom(bucket: \"home_energy\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"home_energy\" and r._field == \"load_power_w\")\n  |> aggregateWindow(every: 15m, fn: mean, createEmpty: false)\n  |> set(key: \"_field\", value: \"Actual load\")\n",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nfrom(bucket: \"home_energy\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"battery_forecast_curve\" and r.model == \"v4\" and r._field == \"expected_load_w\")\n  |> aggregateWindow(every: 15m, fn: last, createEmpty: false)\n  |> set(key: \"_field\", value: \"Forecast load\")\n",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "This Week \u2014 Daily Household Energy",
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nfrom(bucket: \"home_energy\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"home_energy\" and r._field == \"load_power_w\")\n  |> aggregateWindow(every: 15m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _value: r._value * 0.25 / 1000.0 }))\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false)\n  |> set(key: \"_field\", value: \"Actual household energy\")\n",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nfrom(bucket: \"home_energy\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"battery_forecast_curve\" and r.model == \"v4\" and r._field == \"expected_load_w\")\n  |> aggregateWindow(every: 15m, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({ r with _value: r._value * 0.25 / 1000.0 }))\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false)\n  |> set(key: \"_field\", value: \"Forecast household energy\")\n",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Last 30 Days \u2014 Daily Household Energy",
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nfrom(bucket: \"home_energy\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"home_energy\" and r._field == \"load_power_w\")\n  |> aggregateWindow(every: 15m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _value: r._value * 0.25 / 1000.0 }))\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false)\n  |> set(key: \"_field\", value: \"Actual household energy\")\n",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nfrom(bucket: \"home_energy\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"battery_forecast_curve\" and r.model == \"v4\" and r._field == \"expected_load_w\")\n  |> aggregateWindow(every: 15m, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({ r with _value: r._value * 0.25 / 1000.0 }))\n  |> aggregateWindow(every: 1d, fn: sum, createEmpty: false)\n  |> set(key: \"_field\", value: \"Forecast household energy\")\n",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Last 30 Days \u2014 Household Load: Actual vs Forecast",
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatt",
+          "decimals": 2,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nfrom(bucket: \"home_energy\")\n  |> range(start: -30d)\n  |> filter(fn: (r) =>\n    r._measurement == \"home_energy\" and\n    r._field == \"load_power_w\"\n  )\n  |> aggregateWindow(every: 15m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _value: r._value / 1000.0 }))\n  |> set(key: \"_field\", value: \"Actual household load\")\n",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nfrom(bucket: \"home_energy\")\n  |> range(start: -30d)\n  |> filter(fn: (r) =>\n    r._measurement == \"battery_forecast_curve\" and\n    r.model == \"v4\" and\n    r._field == \"expected_load_w\"\n  )\n  |> aggregateWindow(every: 15m, fn: last, createEmpty: false)\n  |> map(fn: (r) => ({ r with _value: r._value / 1000.0 }))\n  |> set(key: \"_field\", value: \"Forecast household load\")\n",
+          "refId": "B"
+        }
+      ],
+      "description": "Fifteen-minute actual household demand compared with the v4 forecast. Forecast history begins when the observability writer was installed."
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Next 72 Hours \u2014 Forecast Load, PV and Net Power",
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "home-energy-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "home-energy-influxdb"
+          },
+          "query": "\nfrom(bucket: \"home_energy\")\n  |> range(start: -72h)\n  |> filter(fn: (r) =>\n    r._measurement == \"battery_forecast_curve\" and\n    r.model == \"v4\" and\n    contains(value: r._field, set: [\"expected_load_w\", \"expected_pv_w\", \"expected_net_w\"])\n  )\n  |> aggregateWindow(every: 15m, fn: last, createEmpty: false)\n",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

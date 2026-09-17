@@ -7,7 +7,7 @@ import math
 import statistics
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -185,52 +185,75 @@ def load_regime(hour: int) -> str:
 
 
 def load_profile(token: str) -> tuple[
+    dict[tuple[int, int, int], float],
     dict[tuple[int, int], float],
-    dict[int, float],
     dict[str, float],
     int,
     int,
 ]:
-    points = history_series(token, "load_power_w", "-28d", "1h")
-    weekday_hour_values: dict[tuple[int, int], list[float]] = {}
-    hour_values: dict[int, list[float]] = {}
+    """Build a 15-minute, local-time household-load profile."""
+    points = history_series(token, "load_power_w", "-28d", "15m")
+
+    weekday_slot_values: dict[tuple[int, int, int], list[float]] = {}
+    slot_values: dict[tuple[int, int], list[float]] = {}
     period_values: dict[tuple[object, str], list[float]] = {}
     days = set()
+
     for timestamp, value in points:
         local = timestamp.astimezone(SITE_TZ)
+        quarter = local.minute // 15
         regime = load_regime(local.hour)
-        weekday_hour_values.setdefault((local.weekday(), local.hour), []).append(value)
-        hour_values.setdefault(local.hour, []).append(value)
+
+        weekday_slot_values.setdefault(
+            (local.weekday(), local.hour, quarter), []
+        ).append(value)
+        slot_values.setdefault((local.hour, quarter), []).append(value)
         period_values.setdefault((local.date(), regime), []).append(value)
         days.add(local.date())
-    weekday_hour_profile = {
+
+    slot_profile = {
         key: statistics.median(values)
-        for key, values in weekday_hour_values.items()
+        for key, values in slot_values.items()
     }
-    hour_profile = {
-        hour: statistics.median(values)
-        for hour, values in hour_values.items()
+
+    weekday_slot_profile: dict[tuple[int, int, int], float] = {}
+    for key, values in weekday_slot_values.items():
+        weekday_median = statistics.median(values)
+        fallback = slot_profile.get((key[1], key[2]), weekday_median)
+        sample_weight = min(0.75, len(values) / 4.0)
+        weekday_slot_profile[key] = (
+            sample_weight * weekday_median
+            + (1.0 - sample_weight) * fallback
+        )
+
+    minimum_points = {
+        "overnight": 20,
+        "daytime": 40,
+        "evening": 24,
     }
-    minimum_points = {"overnight": 5, "daytime": 9, "evening": 6}
     completed_periods = {
         key: values
         for key, values in period_values.items()
         if len(values) >= minimum_points[key[1]]
     }
+
     regime_values: dict[str, list[float]] = {}
     for (_, regime), values in completed_periods.items():
         regime_values.setdefault(regime, []).append(statistics.median(values))
+
     regime_profile = {
         regime: statistics.median(values)
         for regime, values in regime_values.items()
     }
+
     return (
-        weekday_hour_profile,
-        hour_profile,
+        weekday_slot_profile,
+        slot_profile,
         regime_profile,
         len(days),
         len(completed_periods),
     )
+
 
 
 def hours_and_timestamp(current_soc: float, target_soc: float, rate: float | None, now: datetime, direction: str) -> tuple[float | None, int | None]:
@@ -531,8 +554,8 @@ def scenario_dispatch(
     inputs: dict[str, float],
     forecast: list[tuple[datetime, float]],
     scale: float | None,
-    weekday_hour_loads: dict[tuple[int, int], float],
-    hour_loads: dict[int, float],
+    weekday_hour_loads: dict[tuple[int, int, int], float],
+    hour_loads: dict[tuple[int, int], float],
     regime_loads: dict[str, float],
     load_days: int,
     recent_load: float,
@@ -541,6 +564,7 @@ def scenario_dispatch(
     pv_multiplier: float,
     load_multiplier: float,
 ) -> tuple[float | None, int | None, float | None, int | None, list[tuple[int, float]]]:
+    """Simulate PV, household demand, and SOC in 15-minute steps."""
     if not forecast or scale is None:
         return None, None, None, None, []
 
@@ -548,46 +572,101 @@ def scenario_dispatch(
     battery_kwh = capacity_kwh * inputs["battery_soc_pct"] / 100
     charge_efficiency = 0.90
     discharge_efficiency = 0.92
-    profile_weight = min(0.80, 0.80 * load_days / 7)
+    step_hours = 0.25
+
     to_30_time = int(now.timestamp()) if inputs["battery_soc_pct"] <= 30 else None
     full_time = int(now.timestamp()) if inputs["battery_soc_pct"] >= 100 else None
     trajectory: list[tuple[int, float]] = [(int(now.timestamp()), inputs["battery_soc_pct"])]
 
-    for timestamp, radiation in forecast:
-        local = timestamp.astimezone(SITE_TZ)
-        expected_pv_w = max(0.0, radiation * scale * pv_multiplier)
-        learned_load = weekday_hour_loads.get(
-            (local.weekday(), local.hour),
-            hour_loads.get(
-                local.hour,
-                regime_loads.get(load_regime(local.hour), recent_load),
-            ),
-        )
-        expected_load_w = (
-            profile_weight * learned_load + (1 - profile_weight) * recent_load
-        ) * load_multiplier
-        net_w = expected_pv_w - expected_load_w
+    now_local = now.astimezone(SITE_TZ)
+    now_quarter = now_local.minute // 15
+    current_profile_load = weekday_hour_loads.get(
+        (now_local.weekday(), now_local.hour, now_quarter),
+        hour_loads.get(
+            (now_local.hour, now_quarter),
+            regime_loads.get(load_regime(now_local.hour), recent_load),
+        ),
+    )
+    if current_profile_load > 100:
+        current_day_factor = max(0.75, min(1.35, recent_load / current_profile_load))
+    else:
+        current_day_factor = 1.0
 
-        if net_w >= 0:
-            charge_kwh = net_w * charge_efficiency / 1000
-            if full_time is None and battery_kwh + charge_kwh >= capacity_kwh and charge_kwh > 0:
-                fraction = (capacity_kwh - battery_kwh) / charge_kwh
-                full_time = int(timestamp.timestamp() + fraction * 3600)
-            battery_kwh = min(capacity_kwh, battery_kwh + charge_kwh)
-        else:
-            reserve_pct = 70.0 if 17 <= local.hour < 21 else 30.0
-            reserve_kwh = capacity_kwh * reserve_pct / 100
-            available_kwh = max(0.0, battery_kwh - reserve_kwh)
-            required_kwh = (-net_w / 1000) / discharge_efficiency
-            battery_kwh -= min(available_kwh, required_kwh)
-            if to_30_time is None and battery_kwh <= capacity_kwh * 0.30 + 1e-9:
-                to_30_time = int(timestamp.timestamp() + 3600)
+    profile_weight = min(0.90, 0.90 * load_days / 14.0)
+    elapsed_steps = 0
 
-        trajectory.append((int(timestamp.timestamp() + 3600), 100.0 * battery_kwh / capacity_kwh))
+    for hour_timestamp, radiation in forecast:
+        for quarter_offset in range(4):
+            timestamp = hour_timestamp + timedelta(minutes=15 * quarter_offset)
+            if timestamp <= now:
+                continue
+
+            local = timestamp.astimezone(SITE_TZ)
+            quarter = local.minute // 15
+            expected_pv_w = max(0.0, radiation * scale * pv_multiplier)
+
+            learned_load = weekday_hour_loads.get(
+                (local.weekday(), local.hour, quarter),
+                hour_loads.get(
+                    (local.hour, quarter),
+                    regime_loads.get(load_regime(local.hour), recent_load),
+                ),
+            )
+
+            horizon_hours = elapsed_steps * step_hours
+            if horizon_hours < 1:
+                recent_weight = 0.45
+            elif horizon_hours < 3:
+                recent_weight = 0.25
+            elif horizon_hours < 8:
+                recent_weight = 0.10
+            else:
+                recent_weight = 0.03
+
+            historical_weight = max(profile_weight, 1.0 - recent_weight)
+            historical_weight = min(0.97, historical_weight)
+
+            correction_strength = max(0.0, 1.0 - horizon_hours / 8.0)
+            effective_day_factor = 1.0 + (current_day_factor - 1.0) * correction_strength
+
+            expected_load_w = (
+                historical_weight * learned_load * effective_day_factor
+                + (1.0 - historical_weight) * recent_load
+            ) * load_multiplier
+
+            net_w = expected_pv_w - expected_load_w
+
+            if net_w >= 0:
+                charge_kwh = net_w * step_hours * charge_efficiency / 1000
+                if full_time is None and battery_kwh + charge_kwh >= capacity_kwh and charge_kwh > 0:
+                    fraction = (capacity_kwh - battery_kwh) / charge_kwh
+                    full_time = int(timestamp.timestamp() + fraction * step_hours * 3600)
+                battery_kwh = min(capacity_kwh, battery_kwh + charge_kwh)
+            else:
+                reserve_pct = 70.0 if 17 <= local.hour < 21 else 30.0
+                reserve_kwh = capacity_kwh * reserve_pct / 100
+                available_kwh = max(0.0, battery_kwh - reserve_kwh)
+                required_kwh = (-net_w / 1000) * step_hours / discharge_efficiency
+                energy_used = min(available_kwh, required_kwh)
+                before_kwh = battery_kwh
+                battery_kwh -= energy_used
+
+                if to_30_time is None and battery_kwh <= capacity_kwh * 0.30 + 1e-9:
+                    target_kwh = capacity_kwh * 0.30
+                    if energy_used > 0:
+                        fraction = max(0.0, min(1.0, (before_kwh - target_kwh) / energy_used))
+                    else:
+                        fraction = 1.0
+                    to_30_time = int(timestamp.timestamp() + fraction * step_hours * 3600)
+
+            point_time = int(timestamp.timestamp() + step_hours * 3600)
+            trajectory.append((point_time, 100.0 * battery_kwh / capacity_kwh))
+            elapsed_steps += 1
 
     to_30_hours = None if to_30_time is None else max(0.0, (to_30_time - now.timestamp()) / 3600)
     full_hours = None if full_time is None else max(0.0, (full_time - now.timestamp()) / 3600)
     return to_30_hours, to_30_time, full_hours, full_time, trajectory
+
 
 
 def load_prediction_state() -> dict[str, object]:
@@ -912,11 +991,11 @@ def main() -> None:
         "calibration_samples": len(ratios),
         "load_history_days": load_days,
         "completed_load_regimes": completed_load_regimes,
-        "load_regime_model": "00-06,06-17,17-24",
+        "load_regime_model": "15m-weekday-slot-v4",
         "irradiance_forecast_hours": len(forecast),
         "weather_variability_cv": weather_cv,
         "operating_mode": mode,
-        "forecast_schema_version": 3,
+        "forecast_schema_version": 4,
         "forecast_generated_at_unix_s": generated_at,
         "battery_state_checked_at_unix_s": checked_at,
         "daytime_gate_held": gate_held,

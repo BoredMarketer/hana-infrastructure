@@ -28,7 +28,7 @@
       "tags": [],
       "targetBlank": false,
       "title": "Local Overview",
-      "tooltip": "Open Home Energy — Local Overview",
+      "tooltip": "Open Home Energy \u2014 Local Overview",
       "type": "link",
       "url": "/d/home-energy-local-overview"
     },
@@ -599,7 +599,7 @@
       ],
       "title": "Energy Independence Today",
       "type": "stat",
-      "description": "Percentage of today’s household consumption not supplied by direct grid import."
+      "description": "Percentage of today\u2019s household consumption not supplied by direct grid import."
     },
     {
       "datasource": {
@@ -669,7 +669,7 @@
       "pluginVersion": "13.1.0",
       "targets": [
         {
-          "query": "from(bucket: \"home_energy\")\n  |> range(start: -24h)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      contains(\n        value: r._field,\n        set: [\n          \"inverter_output_power_w\",\n          \"load_power_w\"\n        ]\n      )\n  )\n  |> aggregateWindow(\n      every: v.windowPeriod,\n      fn: mean,\n      createEmpty: false\n  )\n  |> pivot(\n      rowKey: [\"_time\"],\n      columnKey: [\"_field\"],\n      valueColumn: \"_value\"\n  )\n  |> map(fn: (r) => ({\n      _time: r._time,\n      \"Inverter Supply\":\n        if r.inverter_output_power_w > r.load_power_w then\n          r.load_power_w\n        else\n          r.inverter_output_power_w,\n      \"Grid Supply\":\n        if r.load_power_w > r.inverter_output_power_w then\n          r.load_power_w - r.inverter_output_power_w\n        else\n          0.0,\n      \"Household Consumption\": -1.0 * r.load_power_w\n  }))",
+          "query": "from(bucket: \"home_energy\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) =>\n      r._measurement == \"home_energy\" and\n      contains(\n        value: r._field,\n        set: [\n          \"inverter_output_power_w\",\n          \"load_power_w\"\n        ]\n      )\n  )\n  |> aggregateWindow(\n      every: v.windowPeriod,\n      fn: mean,\n      createEmpty: false\n  )\n  |> pivot(\n      rowKey: [\"_time\"],\n      columnKey: [\"_field\"],\n      valueColumn: \"_value\"\n  )\n  |> map(fn: (r) => ({\n      _time: r._time,\n      \"Inverter Supply\":\n        if r.inverter_output_power_w > r.load_power_w then\n          r.load_power_w\n        else\n          r.inverter_output_power_w,\n      \"Grid Supply\":\n        if r.load_power_w > r.inverter_output_power_w then\n          r.load_power_w - r.inverter_output_power_w\n        else\n          0.0,\n      \"Household Consumption\": -1.0 * r.load_power_w\n  }))",
           "refId": "A"
         }
       ],
@@ -727,7 +727,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "suffix: W/m²"
+                "value": "suffix: W/m\u00b2"
               },
               {
                 "id": "custom.axisPlacement",
