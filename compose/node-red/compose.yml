@@ -3,6 +3,14 @@ services:
     image: nodered/node-red:${NODE_RED_VERSION}
     container_name: node-red
 
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+
+    dns_opt:
+      - timeout:2
+      - attempts:3
+
     restart: unless-stopped
 
     ports:
