@@ -72,3 +72,7 @@ repos/
 # Backup files with suffixes after .bak or .backup
 *.bak.*
 *.backup.*
+
+# Home-events runtime diagnostics
+scripts/home-events/*.jsonl
+scripts/home-events/*.jsonl.*
