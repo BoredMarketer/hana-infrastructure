@@ -1,0 +1,39 @@
+services:
+  vikunja:
+    image: vikunja/vikunja:${VIKUNJA_VERSION}
+    container_name: vikunja
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      TZ: ${TZ}
+
+      VIKUNJA_DATABASE_TYPE: postgres
+      VIKUNJA_DATABASE_HOST: ${POSTGRES_HOST}
+      VIKUNJA_DATABASE_DATABASE: ${POSTGRES_DB}
+      VIKUNJA_DATABASE_USER: ${POSTGRES_USER}
+      VIKUNJA_DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+
+      VIKUNJA_SERVICE_SECRET: ${VIKUNJA_SERVICE_SECRET}
+      VIKUNJA_SERVICE_PUBLICURL: ${VIKUNJA_SERVICE_PUBLICURL}
+
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
+
+    volumes:
+      - /srv/data/vikunja/files:/app/vikunja/files
+
+    ports:
+      - "8096:3456"
+
+    labels:
+      diun.enable: "true"
+
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true
