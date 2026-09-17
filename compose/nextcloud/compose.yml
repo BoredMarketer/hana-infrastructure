@@ -1,0 +1,127 @@
+services:
+  nextcloud:
+    image: ${NEXTCLOUD_IMAGE}
+    container_name: nextcloud
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${NEXTCLOUD_DB_NAME}
+      POSTGRES_USER: ${NEXTCLOUD_DB_USER}
+      POSTGRES_PASSWORD: ${NEXTCLOUD_DB_PASSWORD}
+      POSTGRES_HOST: ${NEXTCLOUD_DB_HOST}
+
+      REDIS_HOST: ${NEXTCLOUD_REDIS_HOST}
+      REDIS_HOST_PASSWORD: ${NEXTCLOUD_REDIS_PASSWORD}
+
+      NEXTCLOUD_TRUSTED_DOMAINS: ${NEXTCLOUD_DOMAIN}
+      TRUSTED_PROXIES: 172.18.0.0/16
+      OVERWRITEPROTOCOL: https
+      OVERWRITEHOST: ${NEXTCLOUD_DOMAIN}
+      OVERWRITECLIURL: https://${NEXTCLOUD_DOMAIN}
+
+      PHP_MEMORY_LIMIT: 512M
+      PHP_UPLOAD_LIMIT: 10G
+      APACHE_BODY_LIMIT: 0
+
+      TZ: ${TZ}
+
+    volumes:
+      - /srv/data/nextcloud/app:/var/www/html
+      - /srv/data/nextcloud/data:/var/www/html/data
+      - ./apache-servername.conf:/etc/apache2/conf-enabled/servername.conf:ro
+
+    ports:
+      - "127.0.0.1:8093:80"
+
+    networks:
+      - homelab
+
+    depends_on:
+      nextcloud-redis:
+        condition: service_healthy
+
+    labels:
+      diun.enable: "true"
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl --fail --silent http://localhost/status.php >/dev/null || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  nextcloud-cron:
+    image: ${NEXTCLOUD_IMAGE}
+    container_name: nextcloud-cron
+    restart: unless-stopped
+    entrypoint: /cron.sh
+
+    environment:
+      POSTGRES_DB: ${NEXTCLOUD_DB_NAME}
+      POSTGRES_USER: ${NEXTCLOUD_DB_USER}
+      POSTGRES_PASSWORD: ${NEXTCLOUD_DB_PASSWORD}
+      POSTGRES_HOST: ${NEXTCLOUD_DB_HOST}
+
+      REDIS_HOST: ${NEXTCLOUD_REDIS_HOST}
+      REDIS_HOST_PASSWORD: ${NEXTCLOUD_REDIS_PASSWORD}
+
+      TZ: ${TZ}
+
+    volumes:
+      - /srv/data/nextcloud/app:/var/www/html
+      - /srv/data/nextcloud/data:/var/www/html/data
+
+    networks:
+      - homelab
+
+    depends_on:
+      nextcloud:
+        condition: service_started
+      nextcloud-redis:
+        condition: service_healthy
+
+    labels:
+      diun.enable: "true"
+
+  nextcloud-redis:
+    image: ${REDIS_IMAGE}
+    container_name: nextcloud-redis
+    restart: unless-stopped
+
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${NEXTCLOUD_REDIS_PASSWORD}
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+
+    volumes:
+      - /srv/data/nextcloud/redis:/data
+
+    networks:
+      - homelab
+
+    labels:
+      diun.enable: "true"
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - redis-cli -a "$${NEXTCLOUD_REDIS_PASSWORD}" --no-auth-warning ping | grep -q PONG
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    environment:
+      NEXTCLOUD_REDIS_PASSWORD: ${NEXTCLOUD_REDIS_PASSWORD}
+
+networks:
+  homelab:
+    external: true
