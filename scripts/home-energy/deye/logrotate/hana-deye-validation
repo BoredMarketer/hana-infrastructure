@@ -1,0 +1,10 @@
+/srv/data/node-red/telemetry/deye-validation.jsonl {
+    weekly
+    size 25M
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Hana Deye API token renewal
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/srv/scripts/home-energy/deye/renew_token_service.sh
