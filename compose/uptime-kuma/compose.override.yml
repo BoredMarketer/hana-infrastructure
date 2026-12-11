@@ -1,0 +1,24 @@
+services:
+  uptime-kuma:
+    networks:
+      - homelab
+      - monitoring-private
+
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy@sha256:fd2294f299284d272199257f0455ec0e80557c34d5cf2803ff3fc8b6562a4d99
+    container_name: docker-socket-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      PING: "1"
+      VERSION: "1"
+      POST: "0"
+      EVENTS: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - monitoring-private
+
+networks:
+  monitoring-private:
+    internal: true

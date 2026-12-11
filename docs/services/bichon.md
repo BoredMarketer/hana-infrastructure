@@ -112,5 +112,20 @@ Git is not a substitute for email archive backups.
 - Homepage shortcut visibility: Passed
 - Full mailbox synchronization: Pending verification
 - Retention after source deletion: Pending verification
-- Uptime Kuma monitoring: Pending
+- Uptime Kuma monitoring: Passed
 - Backup restoration: Pending
+
+
+## Monitoring Configuration
+
+- Monitor: Bichon
+- Type: Docker Container
+- Container name: bichon
+- Docker Host: Hana Docker
+- Status: Operational
+- Verified: 2026-12-11
+
+Monitoring uses the restricted Docker socket proxy.
+No additional public ports are required.
+
+See [Uptime Kuma](uptime-kuma.md) for configuration details.
