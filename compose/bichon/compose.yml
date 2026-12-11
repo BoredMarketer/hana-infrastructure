@@ -1,0 +1,27 @@
+services:
+  bichon:
+    image: rustmailer/bichon@sha256:330a81def3b662e26d81ba21cb5d68212659dba2ad934ef9ea6c350d43783f93
+    container_name: bichon
+    restart: unless-stopped
+
+    user: "1000:1000"
+
+    ports:
+      - "127.0.0.1:15630:15630"
+
+    env_file:
+      - .env
+
+    environment:
+      BICHON_ROOT_DIR: /data
+      BICHON_LOG_LEVEL: info
+
+    volumes:
+      - /srv/data/bichon:/data
+
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

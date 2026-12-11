@@ -36,3 +36,15 @@ This file lists the main services currently deployed on Hana.
 ## Last Updated
 
 2026-07-24
+
+## Bichon Email Archive
+
+- Purpose: Searchable email archive and preservation
+- Deployment: /srv/compose/bichon
+- Data: /srv/data/bichon
+- Access: Private Tailscale HTTPS only
+- Port: 15630 (localhost Docker binding)
+- Homepage: Workspace
+- Public exposure: Disabled
+- Documentation: [Bichon](services/bichon.md)
+- Backup integration: Pending
